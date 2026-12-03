@@ -20,6 +20,11 @@
       "name": "reaper",
       "texture": "avalinexus:textures/entity/avali/rare/reaper.png",
       "chance": 0.05
+    },
+    {
+      "name": "syli",
+      "texture": "avalinexus:textures/entity/avali/rare/syli.png",
+      "chance": 0.05
     }
   ]
 }
