@@ -25,6 +25,11 @@
       "name": "syli",
       "texture": "avalinexus:textures/entity/avali/rare/syli.png",
       "chance": 0.05
+    },
+    {
+      "name": "ruxari",
+      "texture": "avalinexus:textures/entity/avali/rare/ruxari.png",
+      "chance": 0.05
     }
   ]
 }
