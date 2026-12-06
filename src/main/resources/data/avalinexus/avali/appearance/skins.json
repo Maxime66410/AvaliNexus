@@ -30,6 +30,11 @@
       "name": "ruxari",
       "texture": "avalinexus:textures/entity/avali/rare/ruxari.png",
       "chance": 0.05
+    },
+    {
+      "name": "flick",
+      "texture": "avalinexus:textures/entity/avali/rare/flick.png",
+      "chance": 0.05
     }
   ]
 }
