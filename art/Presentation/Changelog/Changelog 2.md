@@ -100,6 +100,7 @@ The wall tapestries are also much lighter now, and they only render at 32 blocks
 - Avalis could hit you through the leaves and the blocks, not anymore !
 - Avalis now run away from the lit TNT and the TNT minecart too, or block it with their shield like with the creepers ([#13](https://github.com/Maxime66410/AvaliNexus/issues/13))
 - The aerotech weapons, the rail guns, the magazines and the Nexite quills was missing in the recipe book, now they show when you have graphene
+- The name of the long rail guns was going out of the ammo bubble, now the bubble get bigger for the name
 - The "Debug logs" setting was doing nothing, oops ! Now it really write the details of the Avalis, machines, cold, trades and world generation in the server log
 
 ## Translations
