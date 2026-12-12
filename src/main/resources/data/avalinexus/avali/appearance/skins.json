@@ -42,6 +42,12 @@
       "display_name": "Flick",
       "texture": "avalinexus:textures/entity/avali/rare/flick.png",
       "chance": 0.02
+    },
+    {
+      "name": "chatsurio",
+      "display_name": "Chatsurio",
+      "texture": "avalinexus:textures/entity/avali/rare/chatsurio.png",
+      "chance": 0.02
     }
   ]
 }
