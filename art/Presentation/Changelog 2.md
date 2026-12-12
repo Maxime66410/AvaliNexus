@@ -6,7 +6,7 @@ This update is big, i worked a lot on the performance, the villages and many sma
 
 ## What's new
 
-- 2 new rare skins : **Ruben** and **Reaper**, good luck to find them ;3
+- 6 new rare skins : **Ruben**, **Reaper**, **Syli**, **Ruxari**, **Flick** and **Chatsurio**, good luck to find them ;3
 - Avalis now have 3 colors instead of one (body, pattern and feathers), so every pack look more different. And babies mix the 3 colors from the parents !
 - New settings for the cold : **Cold speed** for the polar taiga and **Liquid cold speed** for the ammonia and coolant, from 0% to 500%. You can also change them with `/avalinexus settings coldSpeed <value>` or `liquidColdSpeed`
 - New command `/avalinexus debug avali`, look at an Avali and you see all his informations in the chat
@@ -33,6 +33,7 @@ This update is big, i worked a lot on the performance, the villages and many sma
 - Avalis can now hold a **spear**, stab and charge with it, and they stay at the right distance to hit
 - Avalis can now use **bows** and **crossbows** to shoot at their enemies !
 - The shields of the Avalis now have the color of the Avali and some random patterns ;3
+- Avalis with a rare skin now have the name of their character ! But they are more rare now, good luck haha
 - Avalis don't smile anymore at you when their pack don't like you, they look annoyed or angry, and they make a face when they refuse to talk to you haha
 - Villages and camps are more common now ! Someone found his first village at 14000 blocks from spawn haha, so villages are now every 40 chunks (before 64) and camps every 24 chunks (before 32)
 - Villages have always enough Avalis now : minimum 4 in the small ones and 8 in the big ones
