@@ -14,8 +14,7 @@ Each pack remembers what you did to them. Trade with them and help them out and 
 
 ## Camps and villages
 
-**Nomad camps** are small, just a few tents in the snow. **Villages** are way bigger with houses, workshops, fields and archives. Every Avali has a **job** and sells different stuff depending on it, and you unlock **better trades** with more 
-reputation. Stealing from their chests or fields when one of them is looking is a bad idea.
+**Nomad camps** are small, just a few tents in the snow. **Villages** are way bigger with houses, workshops, fields and archives. Every Avali has a **job** and sells different stuff depending on it, and you unlock **better trades** with more reputation. Stealing from their chests or fields when one of them is looking is a bad idea.
 
 ## The polar taiga
 
