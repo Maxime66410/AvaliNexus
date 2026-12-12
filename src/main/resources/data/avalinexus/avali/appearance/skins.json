@@ -3,38 +3,45 @@
   "rare": [
     {
       "name": "original",
+      "display_name": "Ryuujin",
       "texture": "avalinexus:textures/entity/avali/rare/original.png",
-      "chance": 0.05
+      "chance": 0.02
     },
 	{
       "name": "eitami",
+      "display_name": "Eitami",
       "texture": "avalinexus:textures/entity/avali/rare/eitami.png",
-      "chance": 0.05
+      "chance": 0.02
     },
     {
       "name": "ruben",
+      "display_name": "Ruben",
       "texture": "avalinexus:textures/entity/avali/rare/ruben.png",
-      "chance": 0.05
+      "chance": 0.02
     },
     {
       "name": "reaper",
+      "display_name": "Reaper",
       "texture": "avalinexus:textures/entity/avali/rare/reaper.png",
-      "chance": 0.05
+      "chance": 0.02
     },
     {
       "name": "syli",
+      "display_name": "Syli",
       "texture": "avalinexus:textures/entity/avali/rare/syli.png",
-      "chance": 0.05
+      "chance": 0.02
     },
     {
       "name": "ruxari",
+      "display_name": "Ruxari",
       "texture": "avalinexus:textures/entity/avali/rare/ruxari.png",
-      "chance": 0.05
+      "chance": 0.02
     },
     {
       "name": "flick",
+      "display_name": "Flick",
       "texture": "avalinexus:textures/entity/avali/rare/flick.png",
-      "chance": 0.05
+      "chance": 0.02
     }
   ]
 }

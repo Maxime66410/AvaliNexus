@@ -2,7 +2,7 @@
  * File: AvaliEntity.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-20
+ * Last Modified: 2026-12-12
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -661,8 +661,13 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         }
         setPack(((PackData) data).pack);
         packId = ((PackData) data).id;
+        boolean generatedName = !hasCustomName();
         giveName(level.getServer());
         giveLooks(level.getServer());
+        String rareName = AvaliAppearance.rareName(level.getServer(), getSkin());
+        if (generatedName && !rareName.isEmpty()) {
+            setCustomName(Component.literal(rareName));
+        }
         AvaliNexus.debug("{}: spawned ({}), {}, colors {}, skin {}, {}", debugName(), reason.name().toLowerCase(), isFemale() ? "female" : "male",
             debugColors(), getSkin().isEmpty() ? "none" : getSkin(), village && camp != null ? "village at " + camp.toShortString()
                 : camp != null ? "camp at " + camp.toShortString() : "no camp");
