@@ -90,9 +90,9 @@ Saved in `config/avalinexus.json`.
 ## Versions
 
 - Minecraft 26.3
-- Forge 66.1.0
-- NeoForge 26.3.0.95
-- Fabric Loader 0.20.1 / Fabric API 0.165.0+26.3
+- Forge 66.1.12
+- NeoForge 26.3.0.119
+- Fabric Loader 0.20.1 / Fabric API 0.169.4+26.3
 
 ### Required
 
@@ -101,8 +101,8 @@ Saved in `config/avalinexus.json`.
 
 ### Optional
 
-- Mod Menu 21.0.0 (Fabric)
-- JEI 31.17.0.108 or REI 26.3.824 (NeoForge and Fabric)
+- Mod Menu 21.0.3 (Fabric)
+- JEI 31.25.0.136 or REI 26.3.825 (NeoForge and Fabric)
 - Jade 26.3.5 (NeoForge and Fabric)
 
 ### Tested with
