@@ -2,7 +2,7 @@
  * File: AvaliSettingsScreen.java
  * Author: Maxime66410
  * Created: 2026-09-28
- * Last Modified: 2026-11-14
+ * Last Modified: 2026-12-18
  */
 package org.furranystudio.avalinexus.client.settings;
 
@@ -65,7 +65,8 @@ public class AvaliSettingsScreen extends Screen {
     private static final int TABS = 22;
     private static final int NOTE = 14;
     private static final int ROW_HEIGHT = 36;
-    private static final int CONTROL_WIDTH = 44;
+    private static final int TOGGLE_MIN_WIDTH = 44;
+    private static final int TOGGLE_PADDING = 6;
     private static final int SLIDER_WIDTH = 80;
     private static final int CONTROL_HEIGHT = 16;
     private static final int BUTTON_WIDTH = 90;
@@ -190,20 +191,29 @@ public class AvaliSettingsScreen extends Screen {
     }
 
     private void renderToggle(GuiGraphicsExtractor graphics, String key, Boolean on, boolean enabled, int y, boolean overList, int mouseX, int mouseY) {
-        renderRow(graphics, key, y, CONTROL_WIDTH, enabled);
-        int x = controlX(CONTROL_WIDTH);
+        int width = toggleWidth();
+        renderRow(graphics, key, y, width, enabled);
+        int x = controlX(width);
         int controlY = controlY(y);
-        boolean hovered = enabled && overList && inside(mouseX, mouseY, x, controlY, CONTROL_WIDTH, CONTROL_HEIGHT);
-        graphics.fill(x - 1, controlY - 1, x + CONTROL_WIDTH + 1, controlY + CONTROL_HEIGHT + 1, hovered ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
+        boolean hovered = enabled && overList && inside(mouseX, mouseY, x, controlY, width, CONTROL_HEIGHT);
+        graphics.fill(x - 1, controlY - 1, x + width + 1, controlY + CONTROL_HEIGHT + 1, hovered ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
         if (on == null) {
-            graphics.fill(x, controlY, x + CONTROL_WIDTH, controlY + CONTROL_HEIGHT, AvaliUi.SECONDARY_BORDER);
-            graphics.centeredText(font, "...", x + CONTROL_WIDTH / 2, controlY + 4, AvaliUi.TEXT_DISABLED);
+            graphics.fill(x, controlY, x + width, controlY + CONTROL_HEIGHT, AvaliUi.SECONDARY_BORDER);
+            graphics.centeredText(font, "...", x + width / 2, controlY + 4, AvaliUi.TEXT_DISABLED);
             return;
         }
         int fill = !on ? AvaliUi.SECONDARY_BORDER : enabled ? AvaliUi.SUCCESS : AvaliUi.TEXT_DISABLED;
-        graphics.fill(x, controlY, x + CONTROL_WIDTH, controlY + CONTROL_HEIGHT, fill);
-        Component state = AvaliUi.styled(Component.translatable(on ? "avalinexus.settings.on" : "avalinexus.settings.off"));
-        graphics.centeredText(font, state, x + CONTROL_WIDTH / 2, controlY + 4, on && enabled ? AvaliUi.TEXT_PRIMARY : AvaliUi.TEXT_DISABLED);
+        graphics.fill(x, controlY, x + width, controlY + CONTROL_HEIGHT, fill);
+        graphics.centeredText(font, toggleLabel(on), x + width / 2, controlY + 4, on && enabled ? AvaliUi.TEXT_PRIMARY : AvaliUi.TEXT_DISABLED);
+    }
+
+    private static Component toggleLabel(boolean on) {
+        return AvaliUi.styled(Component.translatable(on ? "avalinexus.settings.on" : "avalinexus.settings.off"));
+    }
+
+    private int toggleWidth() {
+        int widest = Math.max(font.width(toggleLabel(true)), font.width(toggleLabel(false)));
+        return Math.max(TOGGLE_MIN_WIDTH, widest + TOGGLE_PADDING * 2);
     }
 
     private void renderSlider(GuiGraphicsExtractor graphics, Slider slider, int y, boolean overList, int mouseX, int mouseY) {
@@ -284,13 +294,13 @@ public class AvaliSettingsScreen extends Screen {
         if (inside(mouseX, mouseY, left, listTop(), WIDTH, listHeight())) {
             int y = listTop() - scroll;
             for (Entry entry : entries()) {
-                if (entry instanceof Toggle toggle && inside(mouseX, mouseY, controlX(CONTROL_WIDTH), controlY(y), CONTROL_WIDTH, CONTROL_HEIGHT)) {
+                if (entry instanceof Toggle toggle && inside(mouseX, mouseY, controlX(toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
                     toggle.value().set(!toggle.value().get());
                     playClick();
                     return true;
                 }
                 if (entry instanceof ServerToggle toggle && serverEditable && serverValue(toggle.key()) != null
-                    && inside(mouseX, mouseY, controlX(CONTROL_WIDTH), controlY(y), CONTROL_WIDTH, CONTROL_HEIGHT)) {
+                    && inside(mouseX, mouseY, controlX(toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
                     commit(toggle.key(), String.valueOf(!Boolean.parseBoolean(serverValue(toggle.key()))));
                     playClick();
                     return true;
