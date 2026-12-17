@@ -66,6 +66,7 @@ public class AvaliSettingsScreen extends Screen {
         new Section("interface", List.of(
             new Toggle("avaliFontUi", Config.AVALI_FONT_UI),
             new Toggle("avaliFontReading", Config.AVALI_FONT_READING),
+            new Toggle("ammoHud", Config.AMMO_HUD),
             new Toggle("avaliVision", Config.AVALI_VISION),
             new Slider("avaliVisionDistance", 4, 64, 1, false, SliderFormat.BLOCKS, true),
             new Slider("avaliVisionStrength", 0, 200, 5, false, SliderFormat.PERCENT, true))));

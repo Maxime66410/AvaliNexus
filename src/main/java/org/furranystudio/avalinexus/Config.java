@@ -2,7 +2,7 @@
  * File: Config.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-14
+ * Last Modified: 2026-12-18
  */
 package org.furranystudio.avalinexus;
 
@@ -32,6 +32,7 @@ public final class Config {
     public static final ConfigValue<Boolean> AVALI_VISION = new ConfigValue<>("avaliVision", false);
     public static final ConfigValue<Integer> AVALI_VISION_DISTANCE = new ConfigValue<>("avaliVisionDistance", 16);
     public static final ConfigValue<Integer> AVALI_VISION_STRENGTH = new ConfigValue<>("avaliVisionStrength", 100);
+    public static final ConfigValue<Boolean> AMMO_HUD = new ConfigValue<>("ammoHud", true);
 
     public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed");
 
@@ -43,7 +44,8 @@ public final class Config {
         LIQUID_COLD_SPEED,
         AVALI_VISION,
         AVALI_VISION_DISTANCE,
-        AVALI_VISION_STRENGTH
+        AVALI_VISION_STRENGTH,
+        AMMO_HUD
     };
 
     private Config() {
@@ -58,6 +60,7 @@ public final class Config {
         SettingsRegistry.register("avaliVision", new BoolSetting(AVALI_VISION));
         SettingsRegistry.register("avaliVisionDistance", new IntSetting(AVALI_VISION_DISTANCE, 4, 64));
         SettingsRegistry.register("avaliVisionStrength", new IntSetting(AVALI_VISION_STRENGTH, 0, 200));
+        SettingsRegistry.register("ammoHud", new BoolSetting(AMMO_HUD));
     }
 
     public static void load() {

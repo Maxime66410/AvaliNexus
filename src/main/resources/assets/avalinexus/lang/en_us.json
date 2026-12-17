@@ -542,6 +542,8 @@
   "avalinexus.settings.avaliFontUi.desc": "Titles, buttons and labels",
   "avalinexus.settings.avaliFontReading": "Avali font on texts",
   "avalinexus.settings.avaliFontReading.desc": "Archives, dialogue lines and shop",
+  "avalinexus.settings.ammoHud": "Ammo bubble",
+  "avalinexus.settings.ammoHud.desc": "Rail gun name, ammo and reload",
   "avalinexus.settings.avaliVision": "Avali vision",
   "avalinexus.settings.avaliVision.desc": "Things get blurry far away",
   "avalinexus.settings.avaliVisionDistance": "Avali vision distance",

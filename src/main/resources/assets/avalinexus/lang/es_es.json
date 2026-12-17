@@ -542,6 +542,8 @@
   "avalinexus.settings.avaliFontUi.desc": "Títulos, botones y etiquetas",
   "avalinexus.settings.avaliFontReading": "Fuente avali en textos",
   "avalinexus.settings.avaliFontReading.desc": "Archivos, diálogos y tienda",
+  "avalinexus.settings.ammoHud": "Burbuja de munición",
+  "avalinexus.settings.ammoHud.desc": "Nombre, munición y recarga del rail gun",
   "avalinexus.settings.avaliVision": "Visión avali",
   "avalinexus.settings.avaliVision.desc": "Lo lejano se vuelve borroso",
   "avalinexus.settings.avaliVisionDistance": "Distancia de visión avali",

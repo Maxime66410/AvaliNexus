@@ -2,7 +2,7 @@
  * File: RailGunHud.java
  * Author: Maxime66410
  * Created: 2026-09-29
- * Last Modified: 2026-12-12
+ * Last Modified: 2026-12-18
  */
 package org.furranystudio.avalinexus.client.weapon;
 
@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.client.ui.AvaliUi;
 import org.furranystudio.avalinexus.item.weapon.RailGunItem;
 import org.furranystudio.avalinexus.item.weapon.RailWeapons;
@@ -36,7 +37,7 @@ public final class RailGunHud {
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.gui.screen() != null) {
+        if (player == null || minecraft.gui.screen() != null || !Config.AMMO_HUD.get()) {
             return;
         }
         ItemStack gun = RailGunClient.heldGun(player);
