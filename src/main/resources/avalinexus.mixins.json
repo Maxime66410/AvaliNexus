@@ -6,14 +6,18 @@
   "mixins": [
     "BlockExplosionMixin",
     "CompoundContainerAccessor",
+    "EnchantmentHelperMixin",
     "EntitySplashMixin",
     "ItemFrameMixin",
     "LivingEntityDrownMixin",
+    "PowderSnowBlockMixin",
     "ServerPlayerGameModeMixin",
-    "ServerPlayerMenuMixin"
+    "ServerPlayerMenuMixin",
+    "StructureStartMixin"
   ],
   "client": [
     "AvatarArmPoseMixin",
+    "GameRendererVisionMixin",
     "MouseHandlerAimMixin"
   ],
   "injectors": {

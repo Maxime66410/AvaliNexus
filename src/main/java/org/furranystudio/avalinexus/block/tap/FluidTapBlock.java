@@ -2,7 +2,7 @@
  * File: FluidTapBlock.java
  * Author: Maxime66410
  * Created: 2026-10-14
- * Last Modified: 2026-11-02
+ * Last Modified: 2026-11-14
  */
 package org.furranystudio.avalinexus.block.tap;
 
@@ -36,6 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.furranystudio.avalinexus.block.GraphenePipeBlock;
 import org.furranystudio.avalinexus.block.pipe.PipeNetwork;
 import org.furranystudio.avalinexus.fluid.AvaliLiquids;
+import org.furranystudio.avalinexus.fluid.FluidBridge;
 import org.furranystudio.avalinexus.fluid.FluidPort;
 import org.furranystudio.avalinexus.fluid.FluidPortBlock;
 import org.furranystudio.avalinexus.sound.ModSounds;
@@ -130,7 +131,7 @@ public class FluidTapBlock extends Block implements FluidPortBlock {
             }
             PipeNetwork network = PipeNetwork.of(level, source);
             Fluid fluid = network.peek();
-            if (fluid == Fluids.EMPTY || network.take(fluid, AvaliLiquids.BUCKET, true) < AvaliLiquids.BUCKET) {
+            if (!AvaliLiquids.hasBucket(fluid) || network.take(fluid, AvaliLiquids.BUCKET, true) < AvaliLiquids.BUCKET) {
                 return Fluids.EMPTY;
             }
             network.take(fluid, AvaliLiquids.BUCKET, false);
@@ -142,12 +143,21 @@ public class FluidTapBlock extends Block implements FluidPortBlock {
                 return Fluids.EMPTY;
             }
             Fluid fluid = port.fluid();
-            if (fluid == Fluids.EMPTY || port.drain(fluid, AvaliLiquids.BUCKET, true) < AvaliLiquids.BUCKET) {
+            if (!AvaliLiquids.hasBucket(fluid) || port.drain(fluid, AvaliLiquids.BUCKET, true) < AvaliLiquids.BUCKET) {
                 return Fluids.EMPTY;
             }
             port.drain(fluid, AvaliLiquids.BUCKET, false);
             return fluid;
         }
-        return Fluids.EMPTY;
+        FluidPort foreign = FluidBridge.foreignAnyFluid(level, source, toTap);
+        if (foreign == null) {
+            return Fluids.EMPTY;
+        }
+        Fluid fluid = foreign.fluid();
+        if (!AvaliLiquids.hasBucket(fluid) || foreign.drain(fluid, AvaliLiquids.BUCKET, true) < AvaliLiquids.BUCKET) {
+            return Fluids.EMPTY;
+        }
+        foreign.drain(fluid, AvaliLiquids.BUCKET, false);
+        return fluid;
     }
 }

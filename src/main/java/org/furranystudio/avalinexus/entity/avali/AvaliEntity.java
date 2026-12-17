@@ -2,7 +2,7 @@
  * File: AvaliEntity.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-02
+ * Last Modified: 2026-12-12
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -60,6 +60,8 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -75,6 +77,9 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.dialogue.DialogueManager;
@@ -86,6 +91,7 @@ import org.furranystudio.avalinexus.entity.avali.expression.AvaliGesture;
 import org.furranystudio.avalinexus.entity.avali.expression.AvaliMood;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliCreeperGoal;
 import org.furranystudio.avalinexus.reputation.AvaliReputation;
+import org.furranystudio.avalinexus.reputation.ReputationTier;
 import org.furranystudio.avalinexus.reputation.VillageFields;
 import org.furranystudio.avalinexus.entity.avali.goal.CompanionFollowGoal;
 import org.furranystudio.avalinexus.entity.avali.goal.CompanionGatherGoal;
@@ -100,6 +106,7 @@ import org.furranystudio.avalinexus.entity.avali.goal.AvaliGiveGoal;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliHeatGoal;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliHotBiomeGoal;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliMeleeGoal;
+import org.furranystudio.avalinexus.entity.avali.goal.AvaliSpearChargeGoal;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliMusicGoal;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliPackGoal;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliPickupGoal;
@@ -154,7 +161,9 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
     private static final RawAnimation SLEEP_FOOT = RawAnimation.begin().thenLoop("sleeping_Foot");
     private static final RawAnimation RIDING = RawAnimation.begin().thenLoop("riding");
     private static final double HAPPY_RANGE = 6.0;
+    private static final double STRIKE_INSET = 0.1;
     private static final int HAPPY_TICKS = 30;
+    private static final int REFUSE_GESTURE_TICKS = 40;
     private static final int ANGRY_PARTICLES = 5;
     private static final int ANGRY_BURST_INTERVAL = 20;
     private static final int ANGRY_BURSTS = 3;
@@ -202,6 +211,7 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
     private AvaliMood hurtMood = AvaliMood.ANGRY;
     private int happyTicks;
     private boolean playerNearby;
+    private AvaliMood approachMood = AvaliMood.HAPPY;
     private int gestureTicks;
     private boolean justLoaded;
     private boolean named;
@@ -274,6 +284,8 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
 
     @Override
     protected void registerGoals() {
+        AvaliSpearChargeGoal spearCharge = new AvaliSpearChargeGoal(this);
+
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new AvaliSwimGoal(this, 1.0));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
@@ -282,7 +294,8 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         goalSelector.addGoal(2, new AvaliFleeGoal(this));
         goalSelector.addGoal(2, new AvaliHeatGoal(this));
         goalSelector.addGoal(2, new AvaliEatGoal(this));
-        goalSelector.addGoal(3, new AvaliMeleeGoal(this));
+        goalSelector.addGoal(3, spearCharge);
+        goalSelector.addGoal(3, new AvaliMeleeGoal(this, spearCharge));
         goalSelector.addGoal(3, new AvaliRangedGoal(this));
         goalSelector.addGoal(3, new AvaliHotBiomeGoal(this));
         goalSelector.addGoal(3, new CompanionHealerGoal(this));
@@ -413,6 +426,16 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
     }
 
     @Override
+    public ItemStack getProjectile(ItemStack heldWeapon) {
+        return heldWeapon.getItem() instanceof ProjectileWeaponItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean stabAttack(EquipmentSlot weaponSlot, Entity target, float baseDamage, boolean dealsDamage, boolean dealsKnockback, boolean dismounts) {
+        return !isAlly(target) && super.stabAttack(weaponSlot, target, baseDamage, dealsDamage, dealsKnockback, dismounts);
+    }
+
+    @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         if (isAlly(target)) {
             return false;
@@ -442,9 +465,14 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
     @Override
     public boolean isWithinMeleeAttackRange(LivingEntity target) {
         ItemStack weapon = getMainHandItem();
+        AttackRange range = weapon.get(DataComponents.ATTACK_RANGE);
+        if (range != null) {
+            double distance = reachDistance(target);
+            return distance >= range.minReach() - range.hitboxMargin() && distance <= range.maxReach() + range.hitboxMargin();
+        }
         double bonus = weapon.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
             .compute(Attributes.ENTITY_INTERACTION_RANGE, 0.0, EquipmentSlot.MAINHAND);
-        if (weapon.has(DataComponents.ATTACK_RANGE) || bonus <= 0.0) {
+        if (bonus <= 0.0) {
             return super.isWithinMeleeAttackRange(target);
         }
         return getAttackBoundingBox(MELEE_REACH + bonus).intersects(target.getBoundingBox());
@@ -452,8 +480,22 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
 
     public boolean isTooCloseFor(LivingEntity target) {
         AttackRange range = getMainHandItem().get(DataComponents.ATTACK_RANGE);
-        return range != null && range.effectiveMinRange(this) > 0.0F
-            && getAttackBoundingBox(range.effectiveMinRange(this)).intersects(target.getBoundingBox());
+        return range != null && range.minReach() > 0.0F && reachDistance(target) < range.minReach() - range.hitboxMargin();
+    }
+
+    public boolean hasClearStrike(LivingEntity target) {
+        Vec3 eye = getEyePosition();
+        AABB full = target.getBoundingBox();
+        AABB box = full.deflate(Math.min(STRIKE_INSET, full.getXsize() / 4.0), Math.min(STRIKE_INSET, full.getYsize() / 4.0),
+            Math.min(STRIKE_INSET, full.getZsize() / 4.0));
+        Vec3 point = new Vec3(Mth.clamp(eye.x, box.minX, box.maxX), Mth.clamp(eye.y, box.minY, box.maxY),
+            Mth.clamp(eye.z, box.minZ, box.maxZ));
+        return level().clip(new ClipContext(eye, point, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this))
+            .getType() == HitResult.Type.MISS;
+    }
+
+    private double reachDistance(LivingEntity target) {
+        return Math.sqrt(target.getBoundingBox().distanceToSqr(getEyePosition()));
     }
 
     public boolean canCriticalAttack(Entity target) {
@@ -619,8 +661,13 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         }
         setPack(((PackData) data).pack);
         packId = ((PackData) data).id;
+        boolean generatedName = !hasCustomName();
         giveName(level.getServer());
         giveLooks(level.getServer());
+        String rareName = AvaliAppearance.rareName(level.getServer(), getSkin());
+        if (generatedName && !rareName.isEmpty()) {
+            setCustomName(Component.literal(rareName));
+        }
         AvaliNexus.debug("{}: spawned ({}), {}, colors {}, skin {}, {}", debugName(), reason.name().toLowerCase(), isFemale() ? "female" : "male",
             debugColors(), getSkin().isEmpty() ? "none" : getSkin(), village && camp != null ? "village at " + camp.toShortString()
                 : camp != null ? "camp at " + camp.toShortString() : "no camp");
@@ -1439,9 +1486,11 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         if (happyTicks > 0) {
             happyTicks--;
         }
-        boolean nearby = level().getNearestPlayer(this, HAPPY_RANGE) != null;
+        Player nearest = level().getNearestPlayer(this, HAPPY_RANGE);
+        boolean nearby = nearest != null;
         if (nearby && !playerNearby) {
             happyTicks = HAPPY_TICKS;
+            approachMood = approachMood(nearest);
         }
         playerNearby = nearby;
 
@@ -1453,7 +1502,7 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         } else if (hurtTicks > 0) {
             mood = hurtMood;
         } else if (happyTicks > 0) {
-            mood = AvaliMood.HAPPY;
+            mood = approachMood;
         } else {
             mood = AvaliMood.NEUTRAL;
         }
@@ -1482,6 +1531,22 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
             AvaliGesture gesture = IDLE_GESTURES[random.nextInt(IDLE_GESTURES.length)];
             playGesture(gesture, Mth.nextInt(random, GESTURE_MIN_TICKS, GESTURE_MAX_TICKS));
         }
+    }
+
+    private AvaliMood approachMood(Player player) {
+        if (!(player instanceof ServerPlayer serverPlayer) || isOwnedBy(serverPlayer)) {
+            return AvaliMood.HAPPY;
+        }
+        ReputationTier tier = AvaliReputation.tier(serverPlayer, getPack());
+        if (tier == ReputationTier.HOSTILE) {
+            return AvaliMood.ANGRY;
+        }
+        return tier == ReputationTier.WARY ? AvaliMood.ANNOYED : AvaliMood.HAPPY;
+    }
+
+    public void refuseTalk() {
+        happyTicks = 0;
+        playGesture(AvaliGesture.ANGRY, REFUSE_GESTURE_TICKS);
     }
 
     public void playGesture(AvaliGesture gesture, int ticks) {
@@ -1530,7 +1595,7 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         if (getTarget() != null || panicking || dodging || concert != null) {
             return true;
         }
-        return AvaliFight.swellingCreeper(this) != null || AvaliFight.shouldFlee(this, AvaliFight.enemies(this));
+        return AvaliFight.explosionDanger(this) != null || AvaliFight.shouldFlee(this, AvaliFight.enemies(this));
     }
 
     public AvaliMood getMood() {

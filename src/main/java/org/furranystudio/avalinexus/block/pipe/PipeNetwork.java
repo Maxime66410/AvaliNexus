@@ -2,7 +2,7 @@
  * File: PipeNetwork.java
  * Author: Maxime66410
  * Created: 2026-10-14
- * Last Modified: 2026-10-14
+ * Last Modified: 2026-11-14
  */
 package org.furranystudio.avalinexus.block.pipe;
 
@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import org.furranystudio.avalinexus.block.GraphenePipeBlock;
+import org.furranystudio.avalinexus.fluid.FluidBridge;
 import org.furranystudio.avalinexus.fluid.FluidPort;
 import org.furranystudio.avalinexus.fluid.FluidPortBlock;
 
@@ -60,8 +61,9 @@ public final class PipeNetwork {
             }
             network.pipes.add(pipe);
             network.stored += pipe.amount();
-            if (state.getValue(GraphenePipeBlock.FLUID) != PipeFluid.EMPTY) {
-                network.fluid = state.getValue(GraphenePipeBlock.FLUID).fluid();
+            Fluid held = GraphenePipeBlock.fluidAt(level, pos, state);
+            if (held != Fluids.EMPTY) {
+                network.fluid = held;
             }
             for (Direction direction : Direction.values()) {
                 if (!state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direction))) {
@@ -84,6 +86,11 @@ public final class PipeNetwork {
                             case SINK -> network.sinks.add(port);
                             case BUFFER -> network.buffers.add(port);
                         }
+                    }
+                } else {
+                    FluidPort port = FluidBridge.foreign(level, next, direction.getOpposite());
+                    if (port != null && ports.add(port.identity())) {
+                        network.buffers.add(port);
                     }
                 }
             }
@@ -289,8 +296,10 @@ public final class PipeNetwork {
         for (int i = 0; i < size; i++) {
             GraphenePipeBlockEntity pipe = pipes.get(i);
             pipe.setAmount(stored / size + (i < stored % size ? 1 : 0));
+            boolean changed = !pipe.fluid().isSame(shown == PipeFluid.OTHER ? fluid : Fluids.EMPTY);
+            pipe.setFluid(shown == PipeFluid.OTHER ? fluid : Fluids.EMPTY);
             BlockState state = pipe.getBlockState();
-            if (state.getBlock() instanceof GraphenePipeBlock block && state.getValue(GraphenePipeBlock.FLUID) != shown) {
+            if (state.getBlock() instanceof GraphenePipeBlock block && (state.getValue(GraphenePipeBlock.FLUID) != shown || changed)) {
                 BlockPos pos = pipe.getBlockPos();
                 level.setBlock(pos, block.relink(level, pos, state.setValue(GraphenePipeBlock.FLUID, shown)), Block.UPDATE_CLIENTS);
             }

@@ -2,7 +2,7 @@
  * File: AvaliAppearance.java
  * Author: Maxime66410
  * Created: 2026-10-17
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-12
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -29,7 +29,7 @@ public final class AvaliAppearance {
     private static final Identifier SKINS = AvaliNexus.id("avali/appearance/skins.json");
     private static final Identifier PACKS = AvaliNexus.id("avali/appearance/packs.json");
 
-    public record Rare(String name, Identifier texture, float chance) {
+    public record Rare(String name, Identifier texture, float chance, String displayName) {
     }
 
     public record Colors(int base, int pattern, int feathers) {
@@ -64,6 +64,15 @@ public final class AvaliAppearance {
                 return rare.texture().toString();
             }
             roll -= rare.chance();
+        }
+        return "";
+    }
+
+    public static String rareName(MinecraftServer server, String texture) {
+        for (Rare rare : get(server).rares()) {
+            if (rare.texture().toString().equals(texture)) {
+                return rare.displayName();
+            }
         }
         return "";
     }
@@ -151,7 +160,8 @@ public final class AvaliAppearance {
             femaleChance = skins.get("female_chance").getAsFloat();
             for (JsonElement element : skins.getAsJsonArray("rare")) {
                 JsonObject rare = element.getAsJsonObject();
-                rares.add(new Rare(rare.get("name").getAsString(), Identifier.parse(rare.get("texture").getAsString()), rare.get("chance").getAsFloat()));
+                rares.add(new Rare(rare.get("name").getAsString(), Identifier.parse(rare.get("texture").getAsString()), rare.get("chance").getAsFloat(),
+                    rare.has("display_name") ? rare.get("display_name").getAsString() : ""));
             }
         }
         JsonObject packs = read(manager, PACKS);

@@ -2,10 +2,11 @@
  * File: AvaliMeleeGoal.java
  * Author: Maxime66410
  * Created: 2026-10-18
- * Last Modified: 2026-10-18
+ * Last Modified: 2026-11-18
  */
 package org.furranystudio.avalinexus.entity.avali.goal;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -22,26 +23,30 @@ public class AvaliMeleeGoal extends MeleeAttackGoal {
     private static final float BACK_OFF = -1.0F;
 
     private final AvaliEntity avali;
+    private final AvaliSpearChargeGoal spearCharge;
     private int cooldown;
     private int jumpCooldown;
     private boolean critJump;
     private boolean airborne;
 
-    public AvaliMeleeGoal(AvaliEntity avali) {
+    public AvaliMeleeGoal(AvaliEntity avali, AvaliSpearChargeGoal spearCharge) {
         super(avali, 1.0, true);
         this.avali = avali;
+        this.spearCharge = spearCharge;
     }
 
     @Override
     public boolean canUse() {
         LivingEntity target = avali.getTarget();
-        return !avali.isBaby() && !(target != null && AvaliRangedGoal.inRange(avali, target, 0.0)) && super.canUse();
+        return !avali.isBaby() && !(target != null && AvaliRangedGoal.inRange(avali, target, 0.0))
+            && !spearCharge.wantsCharge(target) && super.canUse();
     }
 
     @Override
     public boolean canContinueToUse() {
         LivingEntity target = avali.getTarget();
-        return !(target != null && AvaliRangedGoal.inRange(avali, target, RANGED_SWITCH_MARGIN)) && super.canContinueToUse();
+        return !(target != null && AvaliRangedGoal.inRange(avali, target, RANGED_SWITCH_MARGIN))
+            && !spearCharge.wantsCharge(target) && super.canContinueToUse();
     }
 
     @Override
@@ -75,6 +80,9 @@ public class AvaliMeleeGoal extends MeleeAttackGoal {
         if (target != null && avali.isTooCloseFor(target)) {
             avali.getNavigation().stop();
             avali.getMoveControl().strafe(BACK_OFF, 0.0F);
+        } else if (target != null && avali.getMainHandItem().has(DataComponents.ATTACK_RANGE)
+                && avali.isWithinMeleeAttackRange(target) && avali.getSensing().hasLineOfSight(target) && avali.hasClearStrike(target)) {
+            avali.getNavigation().stop();
         }
     }
 
@@ -92,6 +100,11 @@ public class AvaliMeleeGoal extends MeleeAttackGoal {
         } else if (!close) {
             lowerShield();
         }
+    }
+
+    @Override
+    protected boolean canPerformAttack(LivingEntity target) {
+        return super.canPerformAttack(target) && avali.hasClearStrike(target);
     }
 
     @Override

@@ -2,7 +2,7 @@
  * File: AvaliEquipment.java
  * Author: Maxime66410
  * Created: 2026-10-17
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-11-18
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -21,6 +21,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,13 +46,18 @@ public final class AvaliEquipment {
     private static final double BASE_DAMAGE = 1.0;
     private static final double BASE_ATTACK_SPEED = 4.0;
     private static final double TICKS_PER_SECOND = 20.0;
+    private static final double BOW_DAMAGE = 6.0;
+    private static final double BOW_SHOTS_PER_SECOND = 0.5;
+    private static final double CROSSBOW_DAMAGE = 9.0;
+    private static final double CROSSBOW_SHOTS_PER_SECOND = 0.35;
 
     public record Spawn(float weaponChance, List<Item> weapons, float rangedChance, List<Item> ranged, float armorChance, Map<EquipmentSlot, List<Item>> armor,
+                        float clothesChance, Map<EquipmentSlot, List<Item>> clothes,
                         float shieldChance, List<Item> shields, float foodChance, int foodMin, int foodMax, List<Item> food) {
     }
 
     public record Data(Spawn spawn, Predicate<ItemStack> weapons, Predicate<ItemStack> shields, Predicate<ItemStack> armorExcluded,
-                       Predicate<ItemStack> foodExcluded, Predicate<ItemStack> reforge, float modBonus, int weaponsKept, int rangedKept,
+                       Predicate<ItemStack> foodExcluded, Predicate<ItemStack> reforge, float modBonus, float spearBonus, int weaponsKept, int rangedKept,
                        Predicate<ItemStack> weaponsExcluded) {
 
         public boolean isWeapon(ItemStack stack) {
@@ -58,7 +65,8 @@ public final class AvaliEquipment {
         }
 
         public boolean isRanged(ItemStack stack) {
-            return stack.getItem() instanceof RailGunItem && isWeapon(stack);
+            return (stack.getItem() instanceof RailGunItem || stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem)
+                && isWeapon(stack);
         }
 
         public boolean isReforge(ItemStack stack) {
@@ -84,7 +92,8 @@ public final class AvaliEquipment {
 
         public double weaponScore(ItemStack stack) {
             boolean fromMod = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(AvaliNexus.MODID);
-            return weaponDamage(stack) * attacksPerSecond(stack) * (fromMod ? modBonus : 1.0);
+            return weaponDamage(stack) * attacksPerSecond(stack) * (fromMod ? modBonus : 1.0)
+                * (stack.has(DataComponents.KINETIC_WEAPON) ? spearBonus : 1.0);
         }
     }
 
@@ -93,6 +102,12 @@ public final class AvaliEquipment {
             RailStats stats = gun.stats();
             return stats.damage() * stats.pellets();
         }
+        if (stack.getItem() instanceof BowItem) {
+            return BOW_DAMAGE;
+        }
+        if (stack.getItem() instanceof CrossbowItem) {
+            return CROSSBOW_DAMAGE;
+        }
         return stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
             .compute(Attributes.ATTACK_DAMAGE, BASE_DAMAGE, EquipmentSlot.MAINHAND);
     }
@@ -100,6 +115,12 @@ public final class AvaliEquipment {
     public static double attacksPerSecond(ItemStack stack) {
         if (stack.getItem() instanceof RailGunItem gun) {
             return TICKS_PER_SECOND / gun.stats().interval();
+        }
+        if (stack.getItem() instanceof BowItem) {
+            return BOW_SHOTS_PER_SECOND;
+        }
+        if (stack.getItem() instanceof CrossbowItem) {
+            return CROSSBOW_SHOTS_PER_SECOND;
         }
         return stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
             .compute(Attributes.ATTACK_SPEED, BASE_ATTACK_SPEED, EquipmentSlot.MAINHAND);
@@ -115,8 +136,8 @@ public final class AvaliEquipment {
 
     private static final Predicate<ItemStack> NONE = stack -> false;
     private static final Data FALLBACK = new Data(
-        new Spawn(0, List.of(), 0, List.of(), 0, Map.of(), 0, List.of(), 0, 0, 0, List.of()),
-        NONE, stack -> stack.is(Items.SHIELD), NONE, NONE, NONE, 1.25F, 2, 1, NONE);
+        new Spawn(0, List.of(), 0, List.of(), 0, Map.of(), 0, Map.of(), 0, List.of(), 0, 0, 0, List.of()),
+        NONE, stack -> stack.is(Items.SHIELD), NONE, NONE, NONE, 1.25F, 1.0F, 2, 1, NONE);
 
     private static ResourceManager loadedFrom;
     private static Data data = FALLBACK;
@@ -162,23 +183,35 @@ public final class AvaliEquipment {
             armorItems.put(EquipmentSlot.CHEST, items(armor.getAsJsonArray("chest")));
             armorItems.put(EquipmentSlot.LEGS, items(armor.getAsJsonArray("legs")));
             armorItems.put(EquipmentSlot.FEET, items(armor.getAsJsonArray("feet")));
+            JsonObject clothes = spawn.has("clothes") ? spawn.getAsJsonObject("clothes") : new JsonObject();
+            Map<EquipmentSlot, List<Item>> clothesItems = new EnumMap<>(EquipmentSlot.class);
+            clothesItems.put(EquipmentSlot.HEAD, optionalItems(clothes, "head"));
+            clothesItems.put(EquipmentSlot.CHEST, optionalItems(clothes, "chest"));
+            clothesItems.put(EquipmentSlot.LEGS, optionalItems(clothes, "legs"));
+            clothesItems.put(EquipmentSlot.FEET, optionalItems(clothes, "feet"));
             JsonObject useful = root.getAsJsonObject("useful");
             JsonObject weapons = root.getAsJsonObject("weapons");
             return new Data(
                 new Spawn(weapon.get("chance").getAsFloat(), items(weapon.getAsJsonArray("items")),
                     ranged.get("chance").getAsFloat(), items(ranged.getAsJsonArray("items")),
                     armor.get("chance").getAsFloat(), armorItems,
+                    clothes.has("chance") ? clothes.get("chance").getAsFloat() : 0.0F, clothesItems,
                     shield.get("chance").getAsFloat(), items(shield.getAsJsonArray("items")),
                     food.get("chance").getAsFloat(), food.get("min").getAsInt(), food.get("max").getAsInt(),
                     items(food.getAsJsonArray("items"))),
                 matcher(useful.getAsJsonArray("weapons")), matcher(useful.getAsJsonArray("shields")),
                 matcher(useful.getAsJsonArray("armor_excluded")), matcher(useful.getAsJsonArray("food_excluded")),
-                matcher(useful.getAsJsonArray("reforge")), weapons.get("mod_bonus").getAsFloat(), weapons.get("kept").getAsInt(),
+                matcher(useful.getAsJsonArray("reforge")), weapons.get("mod_bonus").getAsFloat(),
+                weapons.has("spear_bonus") ? weapons.get("spear_bonus").getAsFloat() : 1.0F, weapons.get("kept").getAsInt(),
                 weapons.get("ranged_kept").getAsInt(), matcher(weapons.getAsJsonArray("excluded")));
         } catch (Exception e) {
             AvaliNexus.LOGGER.error("[AvaliNexus] Couldn't read equipment file {}", FILE, e);
             return FALLBACK;
         }
+    }
+
+    private static List<Item> optionalItems(JsonObject object, String key) {
+        return object.has(key) ? items(object.getAsJsonArray(key)) : List.of();
     }
 
     private static List<Item> items(JsonArray array) {

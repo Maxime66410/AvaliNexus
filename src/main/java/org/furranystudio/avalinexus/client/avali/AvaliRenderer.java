@@ -2,7 +2,7 @@
  * File: AvaliRenderer.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-08
+ * Last Modified: 2026-11-18
  */
 package org.furranystudio.avalinexus.client.avali;
 
@@ -15,8 +15,13 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.AnimationUtils;
+import net.minecraft.client.model.effects.SpearAnimations;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -28,7 +33,12 @@ import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwingAnimationType;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
 import org.furranystudio.avalinexus.entity.avali.expression.AvaliFace;
 import org.furranystudio.avalinexus.item.weapon.RailGunItem;
@@ -58,6 +68,24 @@ public class AvaliRenderer<R extends LivingEntityRenderState & GeoRenderState> e
     private static final DataTicket<Boolean> BLOCK_LEFT = DataTicket.create("avalinexus_block_left", Boolean.class);
     private static final DataTicket<Boolean> RAIL_HOLD = DataTicket.create("avalinexus_rail_hold", Boolean.class);
     private static final DataTicket<Boolean> RIGHT_HANDED = DataTicket.create("avalinexus_right_handed", Boolean.class);
+    private static final DataTicket<Boolean> RIGHT_SPEAR = DataTicket.create("avalinexus_right_spear", Boolean.class);
+    private static final DataTicket<Boolean> LEFT_SPEAR = DataTicket.create("avalinexus_left_spear", Boolean.class);
+    private static final DataTicket<Boolean> SWING_STAB = DataTicket.create("avalinexus_swing_stab", Boolean.class);
+    private static final DataTicket<Float> SPEAR_USE_TICKS = DataTicket.create("avalinexus_spear_use_ticks", Float.class);
+    private static final DataTicket<Boolean> SPEAR_USE_RIGHT = DataTicket.create("avalinexus_spear_use_right", Boolean.class);
+    private static final DataTicket<ItemStack> SPEAR_USE_STACK = DataTicket.create("avalinexus_spear_use_stack", ItemStack.class);
+    private static final ModelPart SPEAR_ARM = new ModelPart(List.of(), Map.of());
+    private static final ModelPart SPEAR_HEAD = new ModelPart(List.of(), Map.of());
+    private static final HumanoidRenderState SPEAR_STATE = new HumanoidRenderState();
+    private static final DataTicket<Integer> RANGED_POSE = DataTicket.create("avalinexus_ranged_pose", Integer.class);
+    private static final DataTicket<Float> CROSSBOW_CHARGE_MAX = DataTicket.create("avalinexus_crossbow_charge_max", Float.class);
+    private static final DataTicket<Float> CROSSBOW_CHARGE_TICKS = DataTicket.create("avalinexus_crossbow_charge_ticks", Float.class);
+    private static final int NO_RANGED_POSE = 0;
+    private static final int BOW_POSE = 1;
+    private static final int CROSSBOW_CHARGE_POSE = 2;
+    private static final int CROSSBOW_HOLD_POSE = 3;
+    private static final ModelPart POSE_RIGHT_ARM = new ModelPart(List.of(), Map.of());
+    private static final ModelPart POSE_LEFT_ARM = new ModelPart(List.of(), Map.of());
     private static final String[] MOUTHS = {"Mouth Left 0", "Mouth Right 0", "Mouth Left 1", "Mouth Right 1", "Mouth Front"};
     private static final int BLINK_CYCLE = 300;
     private static final Map<String, String> ARMOR_ROOTS = Map.of(
@@ -128,6 +156,18 @@ public class AvaliRenderer<R extends LivingEntityRenderState & GeoRenderState> e
         state.addGeckolibData(BLOCK_LEFT, InteractionHand.OFF_HAND.asArm(mainArm) == HumanoidArm.LEFT);
         state.addGeckolibData(RAIL_HOLD, swing == null && avali.getMainHandItem().getItem() instanceof RailGunItem);
         state.addGeckolibData(RIGHT_HANDED, rightHanded);
+        state.addGeckolibData(RIGHT_SPEAR, HumanoidMobRenderer.usesSpearPose(avali.getItemHeldByArm(HumanoidArm.RIGHT), HumanoidArm.RIGHT, avali));
+        state.addGeckolibData(LEFT_SPEAR, HumanoidMobRenderer.usesSpearPose(avali.getItemHeldByArm(HumanoidArm.LEFT), HumanoidArm.LEFT, avali));
+        state.addGeckolibData(SWING_STAB, swing != null && swing.animation().type() == SwingAnimationType.STAB);
+        boolean spearUse = avali.isUsingItem() && avali.getUseItem().has(DataComponents.KINETIC_WEAPON);
+        state.addGeckolibData(SPEAR_USE_TICKS, spearUse ? avali.getTicksUsingItem(partialTick) : 0.0F);
+        state.addGeckolibData(SPEAR_USE_RIGHT, spearUse && avali.getUsedItemHand().asArm(mainArm) == HumanoidArm.RIGHT);
+        state.addGeckolibData(SPEAR_USE_STACK, spearUse ? avali.getUseItem() : ItemStack.EMPTY);
+        int rangedPose = rangedPose(avali);
+        state.addGeckolibData(RANGED_POSE, rangedPose);
+        state.addGeckolibData(CROSSBOW_CHARGE_MAX, rangedPose == CROSSBOW_CHARGE_POSE
+            ? (float) CrossbowItem.getChargeDuration(avali.getUseItem(), avali) : 1.0F);
+        state.addGeckolibData(CROSSBOW_CHARGE_TICKS, rangedPose == CROSSBOW_CHARGE_POSE ? avali.getTicksUsingItem(partialTick) : 0.0F);
     }
 
     @Override
@@ -215,6 +255,18 @@ public class AvaliRenderer<R extends LivingEntityRenderState & GeoRenderState> e
             }
         }
 
+        boolean rightSpear = state.getOrDefaultGeckolibData(RIGHT_SPEAR, false);
+        boolean leftSpear = state.getOrDefaultGeckolibData(LEFT_SPEAR, false);
+        float spearUseTicks = state.getOrDefaultGeckolibData(SPEAR_USE_TICKS, 0.0F);
+        boolean spearUseRight = state.getOrDefaultGeckolibData(SPEAR_USE_RIGHT, false);
+        ItemStack spearUseStack = state.getOrDefaultGeckolibData(SPEAR_USE_STACK, ItemStack.EMPTY);
+        if (rightSpear) {
+            rightArm = spearHold(head, HumanoidArm.RIGHT, swim > 0.0F, spearUseRight ? spearUseTicks : 0.0F, spearUseRight ? spearUseStack : ItemStack.EMPTY);
+        }
+        if (leftSpear) {
+            leftArm = spearHold(head, HumanoidArm.LEFT, swim > 0.0F, spearUseRight ? 0.0F : spearUseTicks, spearUseRight ? ItemStack.EMPTY : spearUseStack);
+        }
+
         if (state.getOrDefaultGeckolibData(RAIL_HOLD, false)) {
             boolean right = state.getOrDefaultGeckolibData(RIGHT_HANDED, true);
             Rotation holdingArm = new Rotation(-Mth.HALF_PI + head.x + 0.1F, (right ? -0.3F : 0.3F) + head.y, 0.0F);
@@ -223,18 +275,49 @@ public class AvaliRenderer<R extends LivingEntityRenderState & GeoRenderState> e
             leftArm = right ? shootingArm : holdingArm;
         }
 
+        int rangedPose = state.getOrDefaultGeckolibData(RANGED_POSE, NO_RANGED_POSE);
+        if (rangedPose != NO_RANGED_POSE) {
+            boolean right = state.getOrDefaultGeckolibData(RIGHT_HANDED, true);
+            POSE_RIGHT_ARM.setRotation(rightArm.x, rightArm.y, rightArm.z);
+            POSE_LEFT_ARM.setRotation(leftArm.x, leftArm.y, leftArm.z);
+            SPEAR_HEAD.setRotation(head.x, head.y, head.z);
+            if (rangedPose == BOW_POSE) {
+                POSE_RIGHT_ARM.yRot = -0.1F + head.y - (right ? 0.0F : 0.4F);
+                POSE_LEFT_ARM.yRot = 0.1F + head.y + (right ? 0.4F : 0.0F);
+                POSE_RIGHT_ARM.xRot = -Mth.HALF_PI + head.x;
+                POSE_LEFT_ARM.xRot = -Mth.HALF_PI + head.x;
+            } else if (rangedPose == CROSSBOW_CHARGE_POSE) {
+                AnimationUtils.animateCrossbowCharge(POSE_RIGHT_ARM, POSE_LEFT_ARM, state.getOrDefaultGeckolibData(CROSSBOW_CHARGE_MAX, 1.0F),
+                    state.getOrDefaultGeckolibData(CROSSBOW_CHARGE_TICKS, 0.0F), right);
+            } else {
+                AnimationUtils.animateCrossbowHold(POSE_RIGHT_ARM, POSE_LEFT_ARM, SPEAR_HEAD, right);
+            }
+            rightArm = new Rotation(POSE_RIGHT_ARM.xRot, POSE_RIGHT_ARM.yRot, POSE_RIGHT_ARM.zRot);
+            leftArm = new Rotation(POSE_LEFT_ARM.xRot, POSE_LEFT_ARM.yRot, POSE_LEFT_ARM.zRot);
+        }
+
         float swing = state.getOrDefaultGeckolibData(SWING, 0.0F);
         if (swing > 0.0F) {
             boolean swingLeft = state.getOrDefaultGeckolibData(SWING_LEFT, false);
             float twist = Mth.sin(Mth.sqrt(swing) * Mth.PI * 2.0F) * 0.2F * (swingLeft ? -1.0F : 1.0F);
-            rightArm = new Rotation(rightArm.x, rightArm.y + twist, rightArm.z);
-            leftArm = new Rotation(leftArm.x + twist, leftArm.y + twist, leftArm.z);
-            float lift = Mth.sin(Ease.outQuart(swing) * Mth.PI) * 1.2F + Mth.sin(swing * Mth.PI) * -(head.x - 0.7F) * 0.75F;
-            float roll = Mth.sin(swing * Mth.PI) * -0.4F;
-            if (swingLeft) {
-                leftArm = new Rotation(leftArm.x - lift, leftArm.y + twist * 2.0F, leftArm.z + roll);
+            if (state.getOrDefaultGeckolibData(SWING_STAB, false)) {
+                float stab = (90.0F * SpearMotion.prepare(swing) - 120.0F * SpearMotion.attack(swing)
+                    + 30.0F * SpearMotion.retract(swing)) * Mth.DEG_TO_RAD;
+                if (swingLeft) {
+                    leftArm = new Rotation(leftArm.x + stab, leftArm.y, leftArm.z);
+                } else {
+                    rightArm = new Rotation(rightArm.x + stab, rightArm.y, rightArm.z);
+                }
             } else {
-                rightArm = new Rotation(rightArm.x - lift, rightArm.y + twist * 2.0F, rightArm.z + roll);
+                rightArm = new Rotation(rightArm.x, rightArm.y + twist, rightArm.z);
+                leftArm = new Rotation(leftArm.x + twist, leftArm.y + twist, leftArm.z);
+                float lift = Mth.sin(Ease.outQuart(swing) * Mth.PI) * 1.2F + Mth.sin(swing * Mth.PI) * -(head.x - 0.7F) * 0.75F;
+                float roll = Mth.sin(swing * Mth.PI) * -0.4F;
+                if (swingLeft) {
+                    leftArm = new Rotation(leftArm.x - lift, leftArm.y + twist * 2.0F, leftArm.z + roll);
+                } else {
+                    rightArm = new Rotation(rightArm.x - lift, rightArm.y + twist * 2.0F, rightArm.z + roll);
+                }
             }
             rotateBone(snapshots, "body", new Rotation(0.0F, twist, 0.0F));
         }
@@ -242,8 +325,12 @@ public class AvaliRenderer<R extends LivingEntityRenderState & GeoRenderState> e
         if (swim > 0.0F) {
             head = new Rotation(Mth.rotLerpRad(swim, head.x, -Mth.PI / 4.0F), head.y, head.z);
             Rotation[] stroke = swimStroke(pos);
-            leftArm = leftArm.lerpTo(stroke[0], swim);
-            rightArm = rightArm.lerpTo(stroke[1], swim);
+            if (!leftSpear) {
+                leftArm = leftArm.lerpTo(stroke[0], swim);
+            }
+            if (!rightSpear) {
+                rightArm = rightArm.lerpTo(stroke[1], swim);
+            }
             leftLeg = new Rotation(Mth.lerp(swim, leftLeg.x, 0.3F * Mth.cos(pos * 0.33333334F + Mth.PI)), 0.0F, 0.0F);
             rightLeg = new Rotation(Mth.lerp(swim, rightLeg.x, 0.3F * Mth.cos(pos * 0.33333334F)), 0.0F, 0.0F);
         }
@@ -299,6 +386,34 @@ public class AvaliRenderer<R extends LivingEntityRenderState & GeoRenderState> e
         float progress = (cycle - 22.0F) / 4.0F;
         float x = Mth.HALF_PI - Mth.HALF_PI * progress;
         return new Rotation[] {new Rotation(x, Mth.PI, Mth.PI), new Rotation(x, Mth.PI, Mth.PI)};
+    }
+
+    private static int rangedPose(AvaliEntity avali) {
+        ItemStack weapon = avali.getMainHandItem();
+        boolean using = avali.isUsingItem() && avali.getUsedItemHand() == InteractionHand.MAIN_HAND;
+        if (weapon.getItem() instanceof BowItem) {
+            return using || avali.isAggressive() ? BOW_POSE : NO_RANGED_POSE;
+        }
+        if (weapon.getItem() instanceof CrossbowItem) {
+            if (using) {
+                return CROSSBOW_CHARGE_POSE;
+            }
+            return CrossbowItem.isCharged(weapon) || avali.isAggressive() ? CROSSBOW_HOLD_POSE : NO_RANGED_POSE;
+        }
+        return NO_RANGED_POSE;
+    }
+
+    private static Rotation spearHold(Rotation head, HumanoidArm arm, boolean swimming, float useTicks, ItemStack useStack) {
+        SPEAR_ARM.setRotation(0.0F, 0.0F, 0.0F);
+        SPEAR_HEAD.setRotation(head.x, head.y, head.z);
+        SPEAR_STATE.swimAmount = swimming ? 1.0F : 0.0F;
+        SPEAR_STATE.isFallFlying = false;
+        SPEAR_STATE.ticksUsingItem = useTicks;
+        SPEAR_STATE.isUsingItem = useTicks > 0.0F;
+        SPEAR_STATE.mainArm = arm;
+        SPEAR_STATE.useItemHand = InteractionHand.MAIN_HAND;
+        SpearAnimations.thirdPersonHandUse(SPEAR_ARM, SPEAR_HEAD, arm, useStack, SPEAR_STATE);
+        return new Rotation(SPEAR_ARM.xRot, SPEAR_ARM.yRot, SPEAR_ARM.zRot);
     }
 
     private static Rotation holding(Rotation arm) {

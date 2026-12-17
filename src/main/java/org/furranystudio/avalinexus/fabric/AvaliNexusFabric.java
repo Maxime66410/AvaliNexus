@@ -2,7 +2,7 @@
  * File: AvaliNexusFabric.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-11-12
  */
 package org.furranystudio.avalinexus.fabric;
 
@@ -36,6 +36,7 @@ import org.furranystudio.avalinexus.entity.ColdExposure;
 import org.furranystudio.avalinexus.entity.avali.AvaliMusicPlayer;
 import org.furranystudio.avalinexus.entity.ModEntities;
 import org.furranystudio.avalinexus.entity.MonsterTargeting;
+import org.furranystudio.avalinexus.fluid.FluidBridge;
 import org.furranystudio.avalinexus.item.ModCreativeTabs;
 import org.furranystudio.avalinexus.registry.ModRegistry;
 import org.furranystudio.avalinexus.worldgen.ModBiomes;
@@ -48,7 +49,7 @@ public final class AvaliNexusFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        Platform.init(FabricLoader.getInstance().getGameDir(), FabricCreativeModeTab::builder);
+        Platform.init(FabricLoader.getInstance().getGameDir(), FabricCreativeModeTab::builder, FabricLoader.getInstance()::isModLoaded);
         Config.registerSettings();
         Config.load();
 
@@ -60,6 +61,8 @@ public final class AvaliNexusFabric implements ModInitializer {
                 ResourceKey.create(Registries.PLACED_FEATURE, AvaliNexus.id(ore)));
         }
         ModRegistry.registerAll(AvaliNexusFabric::registerVanilla);
+        FabricFluidTransfer.register();
+        FluidBridge.setForeignLookup(FabricFluidTransfer::foreign);
         ModEntities.registerAttributes(FabricDefaultAttributeRegistry::register);
         ModEntities.registerSpawnPlacements(AvaliNexusFabric::registerSpawnPlacement);
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output ->
