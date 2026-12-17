@@ -7,3 +7,5 @@ Hewo everyone !
 
 - The settings buttons now say **Enabled** and **Disabled** instead of ON and OFF, and they get bigger for the long words in other languages
 - The settings are now sorted in categories, and there is a **search bar** to find them faster _(it search in both tabs at the same time)_
+- New setting **Ammo bubble**, to hide the ammo bubble of the rail guns
+- New setting **Avali names**, to show their names when you look at them, always or never
