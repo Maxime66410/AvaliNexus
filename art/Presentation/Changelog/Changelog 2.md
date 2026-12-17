@@ -40,6 +40,7 @@ This update is big, i worked a lot on the performance, the villages and many sma
 - Support for **JEI**, **REI** and **Jade** !
   - You can see all the recipes of the machines, the loom and the weapon workbench
   - With Jade you see the machine progress, the fluids in tanks and pipes, and the job, role and reputation of the Avalis
+- With **Xaero's Minimap**, the Avalis now have their own icon on the radar instead of the little dot ;3
 - Dialogue keys are now in the controls (Avali Nexus category), so you can change them like you want ([#9](https://github.com/Maxime66410/AvaliNexus/issues/9))
 - Buildings in villages and camps now have **ice bricks foundations**, no more houses floating over the holes or the water
 - New **Avali Village Map** and **Avali Camp Map** !

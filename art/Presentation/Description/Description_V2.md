@@ -51,9 +51,9 @@ Things get blurry far away, like the Avali eyes. You can turn it on with a key a
 
 | Loader | Support |
 |---|---|
-| Forge | Tough As Nails |
-| NeoForge | Tough As Nails, JEI or REI, Jade |
-| Fabric | Mod Menu, Tough As Nails, JEI or REI, Jade |
+| Forge | Tough As Nails, Xaero's Minimap |
+| NeoForge | Tough As Nails, JEI or REI, Jade, Xaero's Minimap |
+| Fabric | Mod Menu, Tough As Nails, JEI or REI, Jade, Xaero's Minimap |
 
 Most of the **Avali behavior** is in **JSON files** so you can change it with a **datapack**, then use `/avalinexus reload`.
 

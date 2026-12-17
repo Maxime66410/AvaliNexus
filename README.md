@@ -104,6 +104,7 @@ Saved in `config/avalinexus.json`.
 - Mod Menu 21.0.3 (Fabric)
 - JEI 31.25.0.136 or REI 26.3.825 (NeoForge and Fabric)
 - Jade 26.3.5 (NeoForge and Fabric)
+- Xaero's Minimap
 
 ### Tested with
 
