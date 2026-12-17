@@ -6,8 +6,10 @@
  */
 package org.furranystudio.avalinexus.client.settings;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -25,14 +27,17 @@ import org.furranystudio.avalinexus.network.packet.SettingsPayload;
 import org.furranystudio.avalinexus.settings.SettingsRegistry;
 import org.furranystudio.avalinexus.sound.ModSounds;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 // Client options save to the local config, server options go through the server when connected to one
 public class AvaliSettingsScreen extends Screen {
 
     private sealed interface Entry permits Toggle, ServerToggle, Slider {
+        String key();
     }
 
     private record Toggle(String key, ConfigValue<Boolean> value) implements Entry {
@@ -44,17 +49,33 @@ public class AvaliSettingsScreen extends Screen {
     private record Slider(String key, int min, int max, int step, boolean cold, SliderFormat format, boolean client) implements Entry {
     }
 
-    private static final List<Entry> CLIENT = List.of(
-        new Toggle("avaliFontUi", Config.AVALI_FONT_UI),
-        new Toggle("avaliFontReading", Config.AVALI_FONT_READING),
-        new Toggle("avaliVision", Config.AVALI_VISION),
-        new Slider("avaliVisionDistance", 4, 64, 1, false, SliderFormat.BLOCKS, true),
-        new Slider("avaliVisionStrength", 0, 200, 5, false, SliderFormat.PERCENT, true));
+    private record Section(String key, List<Entry> entries) {
+    }
 
-    private static final List<Entry> SERVER = List.of(
-        new ServerToggle("debugLogging"),
-        new Slider("coldSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false),
-        new Slider("liquidColdSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false));
+    private enum Kind {
+        TITLE,
+        NOTE,
+        SECTION,
+        ENTRY
+    }
+
+    private record Line(Kind kind, String text, Entry entry, int height) {
+    }
+
+    private static final List<Section> CLIENT = List.of(
+        new Section("interface", List.of(
+            new Toggle("avaliFontUi", Config.AVALI_FONT_UI),
+            new Toggle("avaliFontReading", Config.AVALI_FONT_READING),
+            new Toggle("avaliVision", Config.AVALI_VISION),
+            new Slider("avaliVisionDistance", 4, 64, 1, false, SliderFormat.BLOCKS, true),
+            new Slider("avaliVisionStrength", 0, 200, 5, false, SliderFormat.PERCENT, true))));
+
+    private static final List<Section> SERVER = List.of(
+        new Section("gameplay", List.of(
+            new Slider("coldSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false),
+            new Slider("liquidColdSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false))),
+        new Section("debug", List.of(
+            new ServerToggle("debugLogging"))));
 
     private static final int WIDTH = 280;
     private static final int PADDING = 10;
@@ -63,7 +84,12 @@ public class AvaliSettingsScreen extends Screen {
     private static final int TAB_HEIGHT = 16;
     private static final int TAB_GAP = 6;
     private static final int TABS = 22;
+    private static final int SEARCH_HEIGHT = 16;
+    private static final int SEARCH = 22;
+    private static final int SEARCH_TEXT_INSET = 6;
     private static final int NOTE = 14;
+    private static final int TITLE = 18;
+    private static final int SECTION = 18;
     private static final int ROW_HEIGHT = 36;
     private static final int TOGGLE_MIN_WIDTH = 44;
     private static final int TOGGLE_PADDING = 6;
@@ -74,6 +100,7 @@ public class AvaliSettingsScreen extends Screen {
     private static final int BAR_WIDTH = 4;
     private static final int SCROLL_STEP = 12;
     private static final int SCREEN_MARGIN = 20;
+    private static final int SEARCH_MAX_LENGTH = 64;
 
     private final Screen parent;
     private final boolean local;
@@ -87,6 +114,8 @@ public class AvaliSettingsScreen extends Screen {
     private int scroll;
     private int left;
     private int top;
+    private EditBox search;
+    private String query = "";
 
     public AvaliSettingsScreen(Screen parent) {
         super(Component.translatable("avalinexus.settings.title"));
@@ -108,6 +137,28 @@ public class AvaliSettingsScreen extends Screen {
     protected void init() {
         left = (width - WIDTH) / 2;
         top = (height - windowHeight()) / 2;
+        int boxWidth = WIDTH - PADDING * 2 - SEARCH_TEXT_INSET * 2;
+        search = new EditBox(font, left + PADDING + SEARCH_TEXT_INSET, searchY() + (SEARCH_HEIGHT - 8) / 2, boxWidth, 8, search,
+            Component.translatable("avalinexus.settings.search"));
+        search.setBordered(false);
+        search.setMaxLength(SEARCH_MAX_LENGTH);
+        search.setTextColor(AvaliUi.TEXT_PRIMARY);
+        search.setHint(AvaliUi.reading(Component.translatable("avalinexus.settings.search")).withColor(AvaliUi.TEXT_DISABLED));
+        search.setValue(query);
+        search.setResponder(this::onSearch);
+        addRenderableWidget(search); // Good
+    }
+
+    private void onSearch(String value) {
+        String trimmed = value.trim().toLowerCase(Locale.ROOT);
+        if (!trimmed.equals(query)) {
+            query = trimmed;
+            scroll = 0;
+        }
+    }
+
+    private boolean searching() {
+        return !query.isEmpty();
     }
 
     @Override
@@ -122,46 +173,72 @@ public class AvaliSettingsScreen extends Screen {
 
         renderTab(graphics, "client", false, mouseX, mouseY);
         renderTab(graphics, "server", true, mouseX, mouseY);
-        if (serverTab) {
-            Component note = AvaliUi.reading(Component.translatable(serverNote()));
-            graphics.centeredText(font, note, left + WIDTH / 2, top + HEADER + TABS + 2, AvaliUi.TEXT_DISABLED);
-        }
+        renderSearch(graphics, mouseX, mouseY);
 
-        scroll = Mth.clamp(scroll, 0, maxScroll());
+        List<Line> lines = lines();
+        scroll = Mth.clamp(scroll, 0, maxScroll(lines));
         boolean overList = inside(mouseX, mouseY, left, listTop(), WIDTH, listHeight());
         graphics.enableScissor(left, listTop(), left + WIDTH, listTop() + listHeight());
         int y = listTop() - scroll;
-        for (Entry entry : entries()) {
-            switch (entry) {
-                case Toggle toggle -> renderToggle(graphics, toggle.key(), toggle.value().get(), true, y, overList, mouseX, mouseY);
-                case ServerToggle toggle -> {
-                    String value = serverValue(toggle.key());
-                    renderToggle(graphics, toggle.key(), value == null ? null : Boolean.valueOf(value), serverEditable && value != null, y, overList,
-                        mouseX, mouseY);
-                }
-                case Slider slider -> renderSlider(graphics, slider, y, overList, mouseX, mouseY);
+        for (Line line : lines) {
+            switch (line.kind()) {
+                case TITLE -> AvaliUi.shadowedText(graphics, font, AvaliUi.styled(Component.translatable(line.text())), left + PADDING, y + 5,
+                    AvaliUi.TEXT_SECONDARY);
+                case NOTE -> graphics.centeredText(font, AvaliUi.reading(Component.translatable(line.text())), left + WIDTH / 2, y + 2,
+                    AvaliUi.TEXT_DISABLED);
+                case SECTION -> graphics.centeredText(font, sectionTitle(line.text()), left + PADDING + rowWidth(lines) / 2, y + 5,
+                    AvaliUi.TEXT_PRIMARY);
+                case ENTRY -> renderEntry(graphics, line.entry(), lines, y, overList, mouseX, mouseY);
             }
-            y += ROW_HEIGHT;
+            y += line.height();
         }
         graphics.disableScissor();
-        renderScrollbar(graphics, mouseX, mouseY);
+        renderScrollbar(graphics, lines, mouseX, mouseY);
 
         int x = buttonX();
         int buttonY = buttonY();
         boolean hovered = inside(mouseX, mouseY, x, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT);
         graphics.fill(x, buttonY, x + BUTTON_WIDTH, buttonY + BUTTON_HEIGHT, hovered ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_ORANGE);
         graphics.centeredText(font, AvaliUi.styled(Component.translatable("avalinexus.settings.done")), x + BUTTON_WIDTH / 2, buttonY + 5, AvaliUi.TEXT_PRIMARY);
+
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    }
+
+	// that better :3
+    private void renderEntry(GuiGraphicsExtractor graphics, Entry entry, List<Line> lines, int y, boolean overList, int mouseX, int mouseY) {
+        switch (entry) {
+            case Toggle toggle -> renderToggle(graphics, toggle.key(), toggle.value().get(), true, lines, y, overList, mouseX, mouseY);
+            case ServerToggle toggle -> {
+                String value = serverValue(toggle.key());
+                renderToggle(graphics, toggle.key(), value == null ? null : Boolean.valueOf(value), serverEditable && value != null, lines, y,
+                    overList, mouseX, mouseY);
+            }
+            case Slider slider -> renderSlider(graphics, slider, lines, y, overList, mouseX, mouseY);
+        }
+    }
+
+    private Component sectionTitle(String key) {
+        return AvaliUi.styled(Component.translatable("avalinexus.settings.section." + key)).withStyle(ChatFormatting.UNDERLINE);
     }
 
     private void renderTab(GuiGraphicsExtractor graphics, String key, boolean server, int mouseX, int mouseY) {
         int x = tabX(server);
         int y = tabY();
-        boolean active = serverTab == server;
+        boolean active = !searching() && serverTab == server;
         boolean hovered = inside(mouseX, mouseY, x, y, TAB_WIDTH, TAB_HEIGHT);
         graphics.fill(x - 1, y - 1, x + TAB_WIDTH + 1, y + TAB_HEIGHT + 1, hovered ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
         graphics.fill(x, y, x + TAB_WIDTH, y + TAB_HEIGHT, active ? AvaliUi.PRIMARY_ORANGE : AvaliUi.SECONDARY_BORDER);
         graphics.centeredText(font, AvaliUi.styled(Component.translatable("avalinexus.settings.category." + key)), x + TAB_WIDTH / 2, y + 4,
             active ? AvaliUi.TEXT_PRIMARY : AvaliUi.TEXT_DISABLED);
+    }
+
+    private void renderSearch(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        int x = left + PADDING;
+        int y = searchY();
+        int boxWidth = WIDTH - PADDING * 2;
+        boolean hot = search.isFocused() || inside(mouseX, mouseY, x, y, boxWidth, SEARCH_HEIGHT);
+        graphics.fill(x - 1, y - 1, x + boxWidth + 1, y + SEARCH_HEIGHT + 1, hot ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
+        graphics.fill(x, y, x + boxWidth, y + SEARCH_HEIGHT, AvaliUi.SECONDARY_BORDER);
     }
 
     private String serverNote() {
@@ -174,26 +251,27 @@ public class AvaliSettingsScreen extends Screen {
         return serverEditable ? "avalinexus.settings.server.remote" : "avalinexus.settings.server.locked";
     }
 
-    private void renderRow(GuiGraphicsExtractor graphics, String key, int y, int controlWidth, boolean enabled) {
-        renderRow(graphics, key, "avalinexus.settings." + key + ".desc", y, controlWidth, enabled);
+    private void renderRow(GuiGraphicsExtractor graphics, String key, List<Line> lines, int y, int controlWidth, boolean enabled) {
+        renderRow(graphics, key, "avalinexus.settings." + key + ".desc", lines, y, controlWidth, enabled);
     }
 
-    private void renderRow(GuiGraphicsExtractor graphics, String key, String descKey, int y, int controlWidth, boolean enabled) {
+    private void renderRow(GuiGraphicsExtractor graphics, String key, String descKey, List<Line> lines, int y, int controlWidth, boolean enabled) {
         int x = left + PADDING;
-        AvaliUi.panel(graphics, x, y, rowWidth(), ROW_HEIGHT - 4, AvaliUi.BACKDROP);
+        AvaliUi.panel(graphics, x, y, rowWidth(lines), ROW_HEIGHT - 4, AvaliUi.BACKDROP);
         AvaliUi.shadowedText(graphics, font, AvaliUi.styled(Component.translatable("avalinexus.settings." + key)), x + 6, y + 5,
             enabled ? AvaliUi.TEXT_PRIMARY : AvaliUi.TEXT_DISABLED);
-        List<FormattedCharSequence> lines = font.split(AvaliUi.reading(Component.translatable(descKey)),
-            rowWidth() - controlWidth - 20);
-        if (!lines.isEmpty()) {
-            graphics.text(font, lines.get(0), x + 6, y + 17, AvaliUi.TEXT_DISABLED, false);
+        List<FormattedCharSequence> split = font.split(AvaliUi.reading(Component.translatable(descKey)),
+            rowWidth(lines) - controlWidth - 20);
+        if (!split.isEmpty()) {
+            graphics.text(font, split.get(0), x + 6, y + 17, AvaliUi.TEXT_DISABLED, false);
         }
     }
 
-    private void renderToggle(GuiGraphicsExtractor graphics, String key, Boolean on, boolean enabled, int y, boolean overList, int mouseX, int mouseY) {
+    private void renderToggle(GuiGraphicsExtractor graphics, String key, Boolean on, boolean enabled, List<Line> lines, int y, boolean overList,
+                              int mouseX, int mouseY) {
         int width = toggleWidth();
-        renderRow(graphics, key, y, width, enabled);
-        int x = controlX(width);
+        renderRow(graphics, key, lines, y, width, enabled);
+        int x = controlX(lines, width);
         int controlY = controlY(y);
         boolean hovered = enabled && overList && inside(mouseX, mouseY, x, controlY, width, CONTROL_HEIGHT);
         graphics.fill(x - 1, controlY - 1, x + width + 1, controlY + CONTROL_HEIGHT + 1, hovered ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
@@ -216,13 +294,13 @@ public class AvaliSettingsScreen extends Screen {
         return Math.max(TOGGLE_MIN_WIDTH, widest + TOGGLE_PADDING * 2);
     }
 
-    private void renderSlider(GuiGraphicsExtractor graphics, Slider slider, int y, boolean overList, int mouseX, int mouseY) {
+    private void renderSlider(GuiGraphicsExtractor graphics, Slider slider, List<Line> lines, int y, boolean overList, int mouseX, int mouseY) {
         Integer value = sliding == slider ? Integer.valueOf(slideValue) : sliderValue(slider);
         boolean managed = managed(slider);
         boolean enabled = editable(slider) && value != null && !managed;
-        renderRow(graphics, slider.key(), managed ? "avalinexus.settings.toughasnails" : "avalinexus.settings." + slider.key() + ".desc", y,
+        renderRow(graphics, slider.key(), managed ? "avalinexus.settings.toughasnails" : "avalinexus.settings." + slider.key() + ".desc", lines, y,
             SLIDER_WIDTH, enabled);
-        int x = controlX(SLIDER_WIDTH);
+        int x = controlX(lines, SLIDER_WIDTH);
         int controlY = controlY(y);
         boolean hovered = enabled && (sliding == slider || overList && inside(mouseX, mouseY, x, controlY, SLIDER_WIDTH, CONTROL_HEIGHT));
         graphics.fill(x - 1, controlY - 1, x + SLIDER_WIDTH + 1, controlY + CONTROL_HEIGHT + 1, hovered ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
@@ -236,15 +314,16 @@ public class AvaliSettingsScreen extends Screen {
         graphics.centeredText(font, AvaliUi.styled(slider.format().text(value)), x + SLIDER_WIDTH / 2, controlY + 4, enabled ? AvaliUi.TEXT_PRIMARY : AvaliUi.TEXT_DISABLED);
     }
 
-    private void renderScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (maxScroll() == 0) {
+    private void renderScrollbar(GuiGraphicsExtractor graphics, List<Line> lines, int mouseX, int mouseY) {
+        int max = maxScroll(lines);
+        if (max == 0) {
             return;
         }
-        int x = scrollbarX();
+        int x = scrollbarX(lines);
         int y = listTop();
         graphics.fill(x, y, x + BAR_WIDTH, y + listHeight(), AvaliUi.PRIMARY_BORDER);
-        int thumbHeight = thumbHeight();
-        int thumbY = y + Math.round((float) scroll / maxScroll() * (listHeight() - thumbHeight));
+        int thumbHeight = thumbHeight(lines);
+        int thumbY = y + Math.round((float) scroll / max * (listHeight() - thumbHeight));
         boolean hot = draggingBar || inside(mouseX, mouseY, x, y, BAR_WIDTH, listHeight());
         graphics.fill(x, thumbY, x + BAR_WIDTH, thumbY + thumbHeight, hot ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_ORANGE);
     }
@@ -278,40 +357,37 @@ public class AvaliSettingsScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         for (boolean server : new boolean[] {false, true}) {
-            if (serverTab != server && inside(mouseX, mouseY, tabX(server), tabY(), TAB_WIDTH, TAB_HEIGHT)) {
-                scrolls[serverTab ? 1 : 0] = scroll;
+            if ((searching() || serverTab != server) && inside(mouseX, mouseY, tabX(server), tabY(), TAB_WIDTH, TAB_HEIGHT)) {
+                if (!searching()) {
+                    scrolls[serverTab ? 1 : 0] = scroll;
+                }
                 serverTab = server;
+                search.setValue("");
                 scroll = scrolls[serverTab ? 1 : 0];
                 playClick();
                 return true;
             }
         }
-        if (maxScroll() > 0 && inside(mouseX, mouseY, scrollbarX(), listTop(), BAR_WIDTH, listHeight())) {
+        if (!inside(mouseX, mouseY, left + PADDING, searchY(), WIDTH - PADDING * 2, SEARCH_HEIGHT)) {
+            search.setFocused(false);
+        } else {
+            setFocused(search);
+            search.setFocused(true);
+            return super.mouseClicked(event, doubleClick);
+        }
+        List<Line> lines = lines();
+        if (maxScroll(lines) > 0 && inside(mouseX, mouseY, scrollbarX(lines), listTop(), BAR_WIDTH, listHeight())) {
             draggingBar = true;
-            dragBarTo(mouseY);
+            dragBarTo(lines, mouseY);
             return true;
         }
         if (inside(mouseX, mouseY, left, listTop(), WIDTH, listHeight())) {
             int y = listTop() - scroll;
-            for (Entry entry : entries()) {
-                if (entry instanceof Toggle toggle && inside(mouseX, mouseY, controlX(toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
-                    toggle.value().set(!toggle.value().get());
-                    playClick();
+            for (Line line : lines) {
+                if (line.kind() == Kind.ENTRY && clickEntry(line.entry(), lines, y, mouseX, mouseY)) {
                     return true;
                 }
-                if (entry instanceof ServerToggle toggle && serverEditable && serverValue(toggle.key()) != null
-                    && inside(mouseX, mouseY, controlX(toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
-                    commit(toggle.key(), String.valueOf(!Boolean.parseBoolean(serverValue(toggle.key()))));
-                    playClick();
-                    return true;
-                }
-                if (entry instanceof Slider slider && editable(slider) && !managed(slider) && sliderValue(slider) != null
-                    && inside(mouseX, mouseY, controlX(SLIDER_WIDTH), controlY(y), SLIDER_WIDTH, CONTROL_HEIGHT)) {
-                    sliding = slider;
-                    slideTo(mouseX);
-                    return true;
-                }
-                y += ROW_HEIGHT;
+                y += line.height();
             }
         }
         if (inside(mouseX, mouseY, buttonX(), buttonY(), BUTTON_WIDTH, BUTTON_HEIGHT)) {
@@ -322,14 +398,35 @@ public class AvaliSettingsScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
+    private boolean clickEntry(Entry entry, List<Line> lines, int y, double mouseX, double mouseY) {
+        if (entry instanceof Toggle toggle && inside(mouseX, mouseY, controlX(lines, toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
+            toggle.value().set(!toggle.value().get());
+            playClick();
+            return true;
+        }
+        if (entry instanceof ServerToggle toggle && serverEditable && serverValue(toggle.key()) != null
+            && inside(mouseX, mouseY, controlX(lines, toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
+            commit(toggle.key(), String.valueOf(!Boolean.parseBoolean(serverValue(toggle.key()))));
+            playClick();
+            return true;
+        }
+        if (entry instanceof Slider slider && editable(slider) && !managed(slider) && sliderValue(slider) != null
+            && inside(mouseX, mouseY, controlX(lines, SLIDER_WIDTH), controlY(y), SLIDER_WIDTH, CONTROL_HEIGHT)) {
+            sliding = slider;
+            slideTo(lines, mouseX);
+            return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (sliding != null) {
-            slideTo(event.x());
+            slideTo(lines(), event.x());
             return true;
         }
         if (draggingBar) {
-            dragBarTo(event.y());
+            dragBarTo(lines(), event.y());
             return true;
         }
         return super.mouseDragged(event, dragX, dragY);
@@ -352,12 +449,12 @@ public class AvaliSettingsScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        scroll = Mth.clamp(scroll - (int) Math.signum(scrollY) * SCROLL_STEP, 0, maxScroll());
+        scroll = Mth.clamp(scroll - (int) Math.signum(scrollY) * SCROLL_STEP, 0, maxScroll(lines()));
         return true;
     }
 
-    private void slideTo(double mouseX) {
-        float progress = Mth.clamp((float) (mouseX - controlX(SLIDER_WIDTH)) / SLIDER_WIDTH, 0.0F, 1.0F);
+    private void slideTo(List<Line> lines, double mouseX) {
+        float progress = Mth.clamp((float) (mouseX - controlX(lines, SLIDER_WIDTH)) / SLIDER_WIDTH, 0.0F, 1.0F);
         int raw = sliding.min() + Math.round(progress * (sliding.max() - sliding.min()) / sliding.step()) * sliding.step();
         slideValue = Mth.clamp(raw, sliding.min(), sliding.max());
     }
@@ -371,27 +468,84 @@ public class AvaliSettingsScreen extends Screen {
         ModNetworking.sendToServer(new ChangeSettingPayload(key, value));
     }
 
-    private void dragBarTo(double mouseY) {
-        float progress = (float) (mouseY - listTop() - thumbHeight() / 2.0) / Math.max(1, listHeight() - thumbHeight());
-        scroll = Math.round(Mth.clamp(progress, 0.0F, 1.0F) * maxScroll());
+    private void dragBarTo(List<Line> lines, double mouseY) {
+        float progress = (float) (mouseY - listTop() - thumbHeight(lines) / 2.0) / Math.max(1, listHeight() - thumbHeight(lines));
+        scroll = Math.round(Mth.clamp(progress, 0.0F, 1.0F) * maxScroll(lines));
     }
 
-    private List<Entry> entries() {
-        return serverTab ? SERVER : CLIENT;
+    private List<Line> lines() {
+        List<Line> lines = new ArrayList<>();
+        if (!searching()) {
+            addTab(lines, serverTab, false);
+            return lines;
+        }
+        addTab(lines, false, true);
+        addTab(lines, true, true);
+        if (lines.isEmpty()) {
+            lines.add(new Line(Kind.NOTE, "avalinexus.settings.search.empty", null, NOTE));
+        }
+        return lines;
     }
 
-    private int contentHeight() {
-        return entries().size() * ROW_HEIGHT;
+    private void addTab(List<Line> lines, boolean server, boolean filtered) {
+        List<Line> found = new ArrayList<>();
+        for (Section section : server ? SERVER : CLIENT) {
+            List<Entry> matching = section.entries().stream().filter(entry -> !filtered || matches(section, entry)).toList();
+            if (matching.isEmpty()) {
+                continue;
+            }
+            found.add(new Line(Kind.SECTION, section.key(), null, SECTION));
+            matching.forEach(entry -> found.add(new Line(Kind.ENTRY, entry.key(), entry, ROW_HEIGHT)));
+        }
+        if (found.isEmpty()) {
+            return;
+        }
+        if (filtered) {
+            lines.add(new Line(Kind.TITLE, "avalinexus.settings.category." + (server ? "server" : "client"), null, TITLE));
+        }
+        if (server) {
+            lines.add(new Line(Kind.NOTE, serverNote(), null, NOTE));
+        }
+        lines.addAll(found);
+    }
+
+    private boolean matches(Section section, Entry entry) {
+        return contains("avalinexus.settings." + entry.key()) || contains("avalinexus.settings." + entry.key() + ".desc")
+            || contains("avalinexus.settings.section." + section.key());
+    }
+
+    private boolean contains(String key) {
+        return Component.translatable(key).getString().toLowerCase(Locale.ROOT).contains(query);
+    }
+
+    private static int contentHeight(List<Line> lines) {
+        int total = 0;
+        for (Line line : lines) {
+            total += line.height();
+        }
+        return total;
+    }
+
+    private static int tabHeight(List<Section> sections, boolean server) {
+        int total = server ? NOTE : 0;
+        for (Section section : sections) {
+            total += SECTION + section.entries().size() * ROW_HEIGHT;
+        }
+        return total;
     }
 
     private int windowHeight() {
-        int rows = Math.max(CLIENT.size(), SERVER.size());
-        int wanted = HEADER + TABS + NOTE + rows * ROW_HEIGHT + BUTTON_HEIGHT + PADDING * 2;
+        int content = Math.max(tabHeight(CLIENT, false), tabHeight(SERVER, true));
+        int wanted = HEADER + TABS + SEARCH + content + BUTTON_HEIGHT + PADDING * 2;
         return Math.min(wanted, height - SCREEN_MARGIN * 2);
     }
 
+    private int searchY() {
+        return top + HEADER + TABS;
+    }
+
     private int listTop() {
-        return top + HEADER + TABS + (serverTab ? NOTE : 0);
+        return searchY() + SEARCH;
     }
 
     private int listHeight() {
@@ -407,24 +561,24 @@ public class AvaliSettingsScreen extends Screen {
         return top + HEADER;
     }
 
-    private int maxScroll() {
-        return Math.max(0, contentHeight() - listHeight());
+    private int maxScroll(List<Line> lines) {
+        return Math.max(0, contentHeight(lines) - listHeight());
     }
 
-    private int thumbHeight() {
-        return Math.max(8, listHeight() * listHeight() / Math.max(1, contentHeight()));
+    private int thumbHeight(List<Line> lines) {
+        return Math.max(8, listHeight() * listHeight() / Math.max(1, contentHeight(lines)));
     }
 
-    private int rowWidth() {
-        return WIDTH - PADDING * 2 - (maxScroll() > 0 ? BAR_WIDTH + 4 : 0);
+    private int rowWidth(List<Line> lines) {
+        return WIDTH - PADDING * 2 - (maxScroll(lines) > 0 ? BAR_WIDTH + 4 : 0);
     }
 
-    private int scrollbarX() {
-        return left + PADDING + rowWidth() + 4;
+    private int scrollbarX(List<Line> lines) {
+        return left + PADDING + rowWidth(lines) + 4;
     }
 
-    private int controlX(int controlWidth) {
-        return left + PADDING + rowWidth() - 6 - controlWidth;
+    private int controlX(List<Line> lines, int controlWidth) {
+        return left + PADDING + rowWidth(lines) - 6 - controlWidth;
     }
 
     private static int controlY(int rowTop) {
