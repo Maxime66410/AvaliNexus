@@ -38,14 +38,8 @@ Things get blurry far away, like the Avali eyes.
 
 ## What's planned
 
-### v1.1.0
-
-- **Avali colors**: Avalis get 3 colors instead of one (body, patterns and feathers).
-- **JEI, REI and Jade**: see the machine recipes in JEI or REI Supports, and info on blocks and Avalis with Jade (NeoForge and Fabric only).
-- **Cold settings**: a setting to make the cold freeze you faster or slower.
-- **New logo**: a new pixel art logo that fits better with Minecraft.
-- **New rare skins**: more rare skins for the Avalis.
-- **Optimization**: a general pass on the code to make the mod lighter and smoother.
+### v1.2.0
+--
 
 ### Later
 
