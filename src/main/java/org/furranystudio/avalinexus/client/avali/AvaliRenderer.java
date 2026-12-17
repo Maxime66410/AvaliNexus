@@ -2,7 +2,7 @@
  * File: AvaliRenderer.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-18
+ * Last Modified: 2026-12-18
  */
 package org.furranystudio.avalinexus.client.avali;
 
@@ -15,6 +15,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.model.geom.ModelPart;
@@ -39,6 +40,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
 import org.furranystudio.avalinexus.entity.avali.expression.AvaliFace;
 import org.furranystudio.avalinexus.item.weapon.RailGunItem;
@@ -110,6 +112,15 @@ public class AvaliRenderer<R extends LivingEntityRenderState & GeoRenderState> e
         withRenderLayer(new AvaliOverlayLayer<>(this, AvaliLooks.FIXED, AvaliLooks::fixed, 4));
         withRenderLayer(new AvaliArmorLayer<>(this, context.getEquipmentAssets()));
         withRenderLayer(new AvaliItemLayer<>(context, this));
+    }
+
+    @Override
+    public boolean shouldShowName(AvaliEntity avali, double distanceSq) {
+        return switch (Config.AVALI_NAMES.get()) {
+            case "always" -> avali.hasCustomName() && !avali.isInvisibleTo(Minecraft.getInstance().player);
+            case "never" -> false;
+            default -> super.shouldShowName(avali, distanceSq);
+        };
     }
 
     @Override

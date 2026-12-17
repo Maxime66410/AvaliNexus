@@ -11,6 +11,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.furranystudio.avalinexus.settings.BoolSetting;
+import org.furranystudio.avalinexus.settings.ChoiceSetting;
 import org.furranystudio.avalinexus.settings.IntSetting;
 import org.furranystudio.avalinexus.settings.SettingsRegistry;
 
@@ -33,6 +34,8 @@ public final class Config {
     public static final ConfigValue<Integer> AVALI_VISION_DISTANCE = new ConfigValue<>("avaliVisionDistance", 16);
     public static final ConfigValue<Integer> AVALI_VISION_STRENGTH = new ConfigValue<>("avaliVisionStrength", 100);
     public static final ConfigValue<Boolean> AMMO_HUD = new ConfigValue<>("ammoHud", true);
+    public static final ConfigValue<String> AVALI_NAMES = new ConfigValue<>("avaliNames", "look");
+    public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
     public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed");
 
@@ -45,7 +48,8 @@ public final class Config {
         AVALI_VISION,
         AVALI_VISION_DISTANCE,
         AVALI_VISION_STRENGTH,
-        AMMO_HUD
+        AMMO_HUD,
+        AVALI_NAMES
     };
 
     private Config() {
@@ -61,6 +65,7 @@ public final class Config {
         SettingsRegistry.register("avaliVisionDistance", new IntSetting(AVALI_VISION_DISTANCE, 4, 64));
         SettingsRegistry.register("avaliVisionStrength", new IntSetting(AVALI_VISION_STRENGTH, 0, 200));
         SettingsRegistry.register("ammoHud", new BoolSetting(AMMO_HUD));
+        SettingsRegistry.register("avaliNames", new ChoiceSetting(AVALI_NAMES, AVALI_NAMES_OPTIONS));
     }
 
     public static void load() {
@@ -92,6 +97,11 @@ public final class Config {
             ((ConfigValue<Integer>) value).setRaw(root.get(value.key()).getAsInt());
         } else if (defaultValue instanceof Boolean) {
             ((ConfigValue<Boolean>) value).setRaw(root.get(value.key()).getAsBoolean());
+        } else if (defaultValue instanceof String) {
+            String raw = root.get(value.key()).getAsString();
+            if (value != AVALI_NAMES || AVALI_NAMES_OPTIONS.contains(raw)) {
+                ((ConfigValue<String>) value).setRaw(raw);
+            }
         }
     }
 
@@ -103,6 +113,8 @@ public final class Config {
                 root.addProperty(value.key(), i);
             } else if (current instanceof Boolean b) {
                 root.addProperty(value.key(), b);
+            } else if (current instanceof String s) {
+                root.addProperty(value.key(), s);
             }
         }
 

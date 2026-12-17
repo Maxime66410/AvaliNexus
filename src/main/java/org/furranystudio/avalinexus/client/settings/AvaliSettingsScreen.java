@@ -36,7 +36,7 @@ import java.util.Map;
 // Client options save to the local config, server options go through the server when connected to one
 public class AvaliSettingsScreen extends Screen {
 
-    private sealed interface Entry permits Toggle, ServerToggle, Slider {
+    private sealed interface Entry permits Toggle, ServerToggle, Slider, Choice {
         String key();
     }
 
@@ -47,6 +47,9 @@ public class AvaliSettingsScreen extends Screen {
     }
 
     private record Slider(String key, int min, int max, int step, boolean cold, SliderFormat format, boolean client) implements Entry {
+    }
+
+    private record Choice(String key, ConfigValue<String> value, List<String> options) implements Entry {
     }
 
     private record Section(String key, List<Entry> entries) {
@@ -67,6 +70,7 @@ public class AvaliSettingsScreen extends Screen {
             new Toggle("avaliFontUi", Config.AVALI_FONT_UI),
             new Toggle("avaliFontReading", Config.AVALI_FONT_READING),
             new Toggle("ammoHud", Config.AMMO_HUD),
+            new Choice("avaliNames", Config.AVALI_NAMES, Config.AVALI_NAMES_OPTIONS),
             new Toggle("avaliVision", Config.AVALI_VISION),
             new Slider("avaliVisionDistance", 4, 64, 1, false, SliderFormat.BLOCKS, true),
             new Slider("avaliVisionStrength", 0, 200, 5, false, SliderFormat.PERCENT, true))));
@@ -215,7 +219,31 @@ public class AvaliSettingsScreen extends Screen {
                     overList, mouseX, mouseY);
             }
             case Slider slider -> renderSlider(graphics, slider, lines, y, overList, mouseX, mouseY);
+            case Choice choice -> renderChoice(graphics, choice, lines, y, overList, mouseX, mouseY);
         }
+    }
+
+    private void renderChoice(GuiGraphicsExtractor graphics, Choice choice, List<Line> lines, int y, boolean overList, int mouseX, int mouseY) {
+        int width = choiceWidth(choice);
+        renderRow(graphics, choice.key(), lines, y, width, true);
+        int x = controlX(lines, width);
+        int controlY = controlY(y);
+        boolean hovered = overList && inside(mouseX, mouseY, x, controlY, width, CONTROL_HEIGHT);
+        graphics.fill(x - 1, controlY - 1, x + width + 1, controlY + CONTROL_HEIGHT + 1, hovered ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
+        graphics.fill(x, controlY, x + width, controlY + CONTROL_HEIGHT, AvaliUi.PRIMARY_ORANGE);
+        graphics.centeredText(font, choiceLabel(choice, choice.value().get()), x + width / 2, controlY + 4, AvaliUi.TEXT_PRIMARY);
+    }
+
+    private static Component choiceLabel(Choice choice, String option) {
+        return AvaliUi.styled(Component.translatable("avalinexus.settings." + choice.key() + "." + option));
+    }
+
+    private int choiceWidth(Choice choice) {
+        int widest = 0;
+        for (String option : choice.options()) {
+            widest = Math.max(widest, font.width(choiceLabel(choice, option)));
+        }
+        return Math.max(TOGGLE_MIN_WIDTH, widest + TOGGLE_PADDING * 2);
     }
 
     private Component sectionTitle(String key) {
@@ -408,6 +436,12 @@ public class AvaliSettingsScreen extends Screen {
         if (entry instanceof ServerToggle toggle && serverEditable && serverValue(toggle.key()) != null
             && inside(mouseX, mouseY, controlX(lines, toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
             commit(toggle.key(), String.valueOf(!Boolean.parseBoolean(serverValue(toggle.key()))));
+            playClick();
+            return true;
+        }
+        if (entry instanceof Choice choice && inside(mouseX, mouseY, controlX(lines, choiceWidth(choice)), controlY(y), choiceWidth(choice), CONTROL_HEIGHT)) {
+            int next = (choice.options().indexOf(choice.value().get()) + 1) % choice.options().size();
+            choice.value().set(choice.options().get(next));
             playClick();
             return true;
         }
