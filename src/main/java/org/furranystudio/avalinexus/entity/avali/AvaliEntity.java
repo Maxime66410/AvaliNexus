@@ -2,7 +2,7 @@
  * File: AvaliEntity.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-12-12
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -82,6 +82,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.dialogue.DialogueManager;
 import org.furranystudio.avalinexus.effect.ModEffects;
 import org.furranystudio.avalinexus.entity.ModEntities;
@@ -276,10 +277,25 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
 
     public static boolean checkAvaliSpawnRules(EntityType<AvaliEntity> type, ServerLevelAccessor level, EntitySpawnReason reason,
                                                BlockPos pos, RandomSource random) {
-        if (level.getRawBrightness(pos, 0) <= 8 || AvaliSettlements.isInSettlement(level.getChunk(pos))) {
+        if (level.getRawBrightness(pos, 0) <= 8 || AvaliSettlements.isInSettlement(level.getChunk(pos)) || !packAllowed(level, reason, pos)) {
             return false;
         }
         return level.getBlockState(pos.below()).is(Blocks.SNOW) || Mob.checkMobSpawnRules(type, level, reason, pos, random);
+    }
+
+    private static boolean packAllowed(ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos) {
+        int chance = Config.AVALI_PACK_CHANCE.get();
+        if (chance >= 100 || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
+            return true;
+        }
+        if (chance <= 0) {
+            return false;
+        }
+        long key = level.getLevel().getSeed() ^ level.getLevel().getGameTime() * 0x9E3779B97F4A7C15L;
+        if (reason == EntitySpawnReason.CHUNK_GENERATION) {
+            key = key * 31 + (pos.getX() >> 4) * 341873128712L + (pos.getZ() >> 4) * 132897987541L;
+        }
+        return RandomSource.create(key).nextInt(100) < chance;
     }
 
     @Override

@@ -77,6 +77,7 @@ public class AvaliSettingsScreen extends Screen {
 
     private static final List<Section> SERVER = List.of(
         new Section("gameplay", List.of(
+            new Slider("avaliPackChance", 0, 100, 5, false, SliderFormat.PERCENT, false),
             new Slider("coldSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false),
             new Slider("liquidColdSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false))),
         new Section("debug", List.of(

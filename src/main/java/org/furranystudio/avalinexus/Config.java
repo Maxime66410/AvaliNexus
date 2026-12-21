@@ -2,7 +2,7 @@
  * File: Config.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-12-18
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus;
 
@@ -35,9 +35,10 @@ public final class Config {
     public static final ConfigValue<Integer> AVALI_VISION_STRENGTH = new ConfigValue<>("avaliVisionStrength", 100);
     public static final ConfigValue<Boolean> AMMO_HUD = new ConfigValue<>("ammoHud", true);
     public static final ConfigValue<String> AVALI_NAMES = new ConfigValue<>("avaliNames", "look");
+    public static final ConfigValue<Integer> AVALI_PACK_CHANCE = new ConfigValue<>("avaliPackChance", 100);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -49,7 +50,8 @@ public final class Config {
         AVALI_VISION_DISTANCE,
         AVALI_VISION_STRENGTH,
         AMMO_HUD,
-        AVALI_NAMES
+        AVALI_NAMES,
+        AVALI_PACK_CHANCE
     };
 
     private Config() {
@@ -66,6 +68,7 @@ public final class Config {
         SettingsRegistry.register("avaliVisionStrength", new IntSetting(AVALI_VISION_STRENGTH, 0, 200));
         SettingsRegistry.register("ammoHud", new BoolSetting(AMMO_HUD));
         SettingsRegistry.register("avaliNames", new ChoiceSetting(AVALI_NAMES, AVALI_NAMES_OPTIONS));
+        SettingsRegistry.register("avaliPackChance", new IntSetting(AVALI_PACK_CHANCE, 0, 100));
     }
 
     public static void load() {
