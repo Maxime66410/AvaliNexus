@@ -14,3 +14,4 @@ Hewo everyone !
 - New setting **Max companions**, to choose how many companions each player can recruit
 - New setting **Avalis pick up items**, to stop the Avalis from picking up the items and blocks on the ground
 - New setting **Avali music**, to stop the Avalis from playing music
+- New setting **Rare skin chance**, to choose how often the new Avalis get a rare skin
