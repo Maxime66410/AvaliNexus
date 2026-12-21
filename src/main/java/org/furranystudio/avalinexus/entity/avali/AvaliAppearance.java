@@ -2,7 +2,7 @@
  * File: AvaliAppearance.java
  * Author: Maxime66410
  * Created: 2026-10-17
- * Last Modified: 2026-12-12
+ * Last Modified: 2026-12-22
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -16,6 +16,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 
 import java.io.Reader;
 import java.util.ArrayList;
@@ -57,13 +58,19 @@ public final class AvaliAppearance {
         return random.nextFloat() < get(server).femaleChance();
     }
 
+    public static float rareMultiplier() {
+        return Config.RARE_SKIN_CHANCE.get() / 100.0F;
+    }
+
     public static String rollRare(MinecraftServer server, RandomSource random) {
         float roll = random.nextFloat();
+        float multiplier = rareMultiplier();
         for (Rare rare : get(server).rares()) {
-            if (roll < rare.chance()) {
+            float chance = rare.chance() * multiplier;
+            if (roll < chance) {
                 return rare.texture().toString();
             }
-            roll -= rare.chance();
+            roll -= chance;
         }
         return "";
     }

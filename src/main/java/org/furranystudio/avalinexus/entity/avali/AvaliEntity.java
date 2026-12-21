@@ -2,7 +2,7 @@
  * File: AvaliEntity.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-12-21
+ * Last Modified: 2026-12-22
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -817,7 +817,8 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
                 rares.add(parent.getSkin());
             }
         }
-        entityData.set(DATA_SKIN, !rares.isEmpty() && getRandom().nextFloat() < AvaliBreeding.get(server).birth().rareInheritChance()
+        entityData.set(DATA_SKIN, !rares.isEmpty()
+            && getRandom().nextFloat() < AvaliBreeding.get(server).birth().rareInheritChance() * AvaliAppearance.rareMultiplier()
             ? rares.get(getRandom().nextInt(rares.size())) : AvaliAppearance.rollRare(server, getRandom()));
     }
 

@@ -2,7 +2,7 @@
  * File: Config.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-12-21
+ * Last Modified: 2026-12-22
  */
 package org.furranystudio.avalinexus;
 
@@ -40,9 +40,10 @@ public final class Config {
     public static final ConfigValue<Integer> MAX_COMPANIONS = new ConfigValue<>("maxCompanions", 3);
     public static final ConfigValue<Boolean> ITEM_PICKUP = new ConfigValue<>("itemPickup", true);
     public static final ConfigValue<Boolean> AVALI_MUSIC = new ConfigValue<>("avaliMusic", true);
+    public static final ConfigValue<Integer> RARE_SKIN_CHANCE = new ConfigValue<>("rareSkinChance", 100);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -59,7 +60,8 @@ public final class Config {
         BREEDING,
         MAX_COMPANIONS,
         ITEM_PICKUP,
-        AVALI_MUSIC
+        AVALI_MUSIC,
+        RARE_SKIN_CHANCE
     };
 
     private Config() {
@@ -81,6 +83,7 @@ public final class Config {
         SettingsRegistry.register("maxCompanions", new IntSetting(MAX_COMPANIONS, 0, 10));
         SettingsRegistry.register("itemPickup", new BoolSetting(ITEM_PICKUP));
         SettingsRegistry.register("avaliMusic", new BoolSetting(AVALI_MUSIC));
+        SettingsRegistry.register("rareSkinChance", new IntSetting(RARE_SKIN_CHANCE, 0, 500));
     }
 
     public static void load() {

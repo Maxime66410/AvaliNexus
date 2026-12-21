@@ -580,6 +580,8 @@
   "avalinexus.settings.itemPickup.desc": "Recogen los objetos y los bloques del suelo",
   "avalinexus.settings.avaliMusic": "Música de los Avalis",
   "avalinexus.settings.avaliMusic.desc": "Los Avalis tocan música solos o en grupo",
+  "avalinexus.settings.rareSkinChance": "Probabilidad de skins raras",
+  "avalinexus.settings.rareSkinChance.desc": "Probabilidad de que un nuevo Avali tenga una skin rara",
   "avalinexus.settings.toughasnails": "Gestionado por Tough As Nails",
   "avalinexus.settings.datapack": "Definido por un datapack",
   "avalinexus.settings.server.local": "Se usan en tus mundos individuales",
