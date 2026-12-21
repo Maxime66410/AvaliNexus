@@ -13,3 +13,4 @@ Hewo everyone !
 - New setting **Breeding**, to stop the couples from having babies and laying eggs
 - New setting **Max companions**, to choose how many companions each player can recruit
 - New setting **Avalis pick up items**, to stop the Avalis from picking up the items and blocks on the ground
+- New setting **Avali music**, to stop the Avalis from playing music
