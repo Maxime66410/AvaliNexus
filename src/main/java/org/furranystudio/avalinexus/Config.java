@@ -39,9 +39,10 @@ public final class Config {
     public static final ConfigValue<Boolean> BREEDING = new ConfigValue<>("breeding", true);
     public static final ConfigValue<Integer> MAX_COMPANIONS = new ConfigValue<>("maxCompanions", 3);
     public static final ConfigValue<Boolean> ITEM_PICKUP = new ConfigValue<>("itemPickup", true);
+    public static final ConfigValue<Boolean> AVALI_MUSIC = new ConfigValue<>("avaliMusic", true);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -57,7 +58,8 @@ public final class Config {
         AVALI_PACK_CHANCE,
         BREEDING,
         MAX_COMPANIONS,
-        ITEM_PICKUP
+        ITEM_PICKUP,
+        AVALI_MUSIC
     };
 
     private Config() {
@@ -78,6 +80,7 @@ public final class Config {
         SettingsRegistry.register("breeding", new BoolSetting(BREEDING));
         SettingsRegistry.register("maxCompanions", new IntSetting(MAX_COMPANIONS, 0, 10));
         SettingsRegistry.register("itemPickup", new BoolSetting(ITEM_PICKUP));
+        SettingsRegistry.register("avaliMusic", new BoolSetting(AVALI_MUSIC));
     }
 
     public static void load() {

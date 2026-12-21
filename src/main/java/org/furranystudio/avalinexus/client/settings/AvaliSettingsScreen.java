@@ -81,6 +81,7 @@ public class AvaliSettingsScreen extends Screen {
             new ServerToggle("breeding"),
             new Slider("maxCompanions", 0, 10, 1, false, SliderFormat.NUMBER, false),
             new ServerToggle("itemPickup"),
+            new ServerToggle("avaliMusic"),
             new Slider("coldSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false),
             new Slider("liquidColdSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false))),
         new Section("debug", List.of(

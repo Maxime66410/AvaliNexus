@@ -578,6 +578,8 @@
   "avalinexus.settings.maxCompanions.desc": "Companions each player can recruit",
   "avalinexus.settings.itemPickup": "Avalis pick up items",
   "avalinexus.settings.itemPickup.desc": "They pick up the items and blocks on the ground",
+  "avalinexus.settings.avaliMusic": "Avali music",
+  "avalinexus.settings.avaliMusic.desc": "Avalis play music alone or with their pack",
   "avalinexus.settings.toughasnails": "Managed by Tough As Nails",
   "avalinexus.settings.datapack": "Set by a datapack",
   "avalinexus.settings.server.local": "Used in your solo worlds",

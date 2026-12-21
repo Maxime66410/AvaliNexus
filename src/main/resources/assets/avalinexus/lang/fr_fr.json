@@ -578,6 +578,8 @@
   "avalinexus.settings.maxCompanions.desc": "Compagnons que chaque joueur peut recruter",
   "avalinexus.settings.itemPickup": "Les Avalis ramassent des objets",
   "avalinexus.settings.itemPickup.desc": "Ils ramassent les objets et les blocs au sol",
+  "avalinexus.settings.avaliMusic": "Musique des Avalis",
+  "avalinexus.settings.avaliMusic.desc": "Les Avalis jouent de la musique seuls ou en groupe",
   "avalinexus.settings.toughasnails": "Géré par Tough As Nails",
   "avalinexus.settings.datapack": "Géré par un datapack",
   "avalinexus.settings.server.local": "Utilisés dans tes mondes solo",

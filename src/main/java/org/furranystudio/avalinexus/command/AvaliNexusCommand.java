@@ -2,7 +2,7 @@
  * File: AvaliNexusCommand.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.command;
 
@@ -217,6 +217,7 @@ public final class AvaliNexusCommand {
         AvaliBehavior.Music music = AvaliBehavior.get(level.getServer()).music();
         AvaliConcert concert = AvaliConcert.start(level, avali, song, song.isGroup() ? avali.getPackCenter() : avali.position(),
             music.gatherSeconds() * TICKS_PER_SECOND);
+        concert.force();
         if (song.isGroup()) {
             concert.recruit(level, music.joinRadius());
         }

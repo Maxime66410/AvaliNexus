@@ -2,7 +2,7 @@
  * File: AvaliMusicGoal.java
  * Author: Maxime66410
  * Created: 2026-10-18
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.entity.avali.goal;
 
@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.AvaliBehavior;
 import org.furranystudio.avalinexus.entity.avali.AvaliConcert;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
@@ -52,9 +53,9 @@ public class AvaliMusicGoal extends Goal {
     public boolean canUse() {
         AvaliConcert concert = avali.getConcert();
         if (concert != null) {
-            return !concert.isEnded() && isCalm(avali);
+            return !concert.isEnded() && concert.isAllowed() && isCalm(avali);
         }
-        if (--checkCooldown > 0 || !(avali.level() instanceof ServerLevel level)) {
+        if (--checkCooldown > 0 || !Config.AVALI_MUSIC.get() || !(avali.level() instanceof ServerLevel level)) {
             return false;
         }
         checkCooldown = CHECK_INTERVAL;
@@ -90,7 +91,7 @@ public class AvaliMusicGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         AvaliConcert concert = avali.getConcert();
-        return concert != null && !concert.isEnded() && isCalm(avali);
+        return concert != null && !concert.isEnded() && concert.isAllowed() && isCalm(avali);
     }
 
     @Override

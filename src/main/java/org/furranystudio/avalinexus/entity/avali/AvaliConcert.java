@@ -2,7 +2,7 @@
  * File: AvaliConcert.java
  * Author: Maxime66410
  * Created: 2026-10-18
- * Last Modified: 2026-10-19
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.goal.AvaliMusicGoal;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public class AvaliConcert {
     private final long gatherUntil;
     private long startTime = -1;
     private boolean ended;
+    private boolean forced;
 
     private AvaliConcert(ServerLevel level, AvaliMusic.Song song, Vec3 center, long gatherUntil) {
         this.dimension = level.dimension();
@@ -176,6 +178,14 @@ public class AvaliConcert {
 
     public boolean isEnded() {
         return ended;
+    }
+
+    public void force() {
+        forced = true;
+    }
+
+    public boolean isAllowed() {
+        return forced || Config.AVALI_MUSIC.get();
     }
 
     public long elapsed(long now) {
