@@ -2,7 +2,7 @@
  * File: SliderFormat.java
  * Author: Maxime66410
  * Created: 2026-11-14
- * Last Modified: 2026-11-14
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.client.settings;
 
@@ -13,7 +13,8 @@ import java.util.Locale;
 public enum SliderFormat {
     PERCENT,
     BLOCKS,
-    DECIMAL;
+    DECIMAL,
+    NUMBER;
 
     private static final float DECIMAL_SCALE = 10.0F;
 
@@ -22,6 +23,7 @@ public enum SliderFormat {
             case PERCENT -> Component.literal(value + "%");
             case BLOCKS -> Component.translatable("avalinexus.settings.unit.blocks", value);
             case DECIMAL -> Component.literal(String.format(Locale.ROOT, "%.1f", value / DECIMAL_SCALE));
+            case NUMBER -> Component.literal(String.valueOf(value));
         };
     }
 }

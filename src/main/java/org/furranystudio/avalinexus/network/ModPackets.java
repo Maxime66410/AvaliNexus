@@ -2,16 +2,18 @@
  * File: ModPackets.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.network;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.dialogue.DialogueManager;
+import org.furranystudio.avalinexus.entity.avali.AvaliCompanions;
 import org.furranystudio.avalinexus.item.weapon.RailGunItem;
 import org.furranystudio.avalinexus.network.packet.ChangeSettingPayload;
 import org.furranystudio.avalinexus.network.packet.CloseDialoguePayload;
@@ -34,7 +36,9 @@ import org.furranystudio.avalinexus.network.packet.ShopUpdatePayload;
 import org.furranystudio.avalinexus.reputation.AvaliReputation;
 import org.furranystudio.avalinexus.settings.SettingsRegistry;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class ModPackets {
@@ -87,7 +91,13 @@ public final class ModPackets {
         for (String key : Config.SERVER_SETTINGS) {
             values.put(key, SettingsRegistry.get(key).get());
         }
-        ModNetworking.sendToPlayer(player, new SettingsPayload(values, canEditSettings(player)));
+        List<String> datapack = new ArrayList<>();
+        MinecraftServer server = player.level().getServer();
+        if (AvaliCompanions.maxCompanionsFromDatapack(server)) {
+            values.put("maxCompanions", String.valueOf(AvaliCompanions.maxCompanions(server)));
+            datapack.add("maxCompanions");
+        }
+        ModNetworking.sendToPlayer(player, new SettingsPayload(values, datapack, canEditSettings(player)));
     }
 
     private static void onChangeSetting(ChangeSettingPayload payload, ServerPlayer player) {

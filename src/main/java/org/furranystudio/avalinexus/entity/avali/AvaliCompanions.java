@@ -2,7 +2,7 @@
  * File: AvaliCompanions.java
  * Author: Maxime66410
  * Created: 2026-10-19
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -17,6 +17,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 
 import java.io.Reader;
 import java.util.ArrayList;
@@ -41,6 +42,7 @@ public final class AvaliCompanions {
 
     private static ResourceManager loadedFrom;
     private static Data data = FALLBACK;
+    private static Integer datapackMax;
 
     private AvaliCompanions() {
     }
@@ -50,6 +52,7 @@ public final class AvaliCompanions {
         if (manager != loadedFrom) {
             loadedFrom = manager;
             data = load(manager);
+            datapackMax = readDatapackMax(manager);
             AvaliNexus.debug("Loaded the Avali companion settings");
         }
         return data;
@@ -58,6 +61,35 @@ public final class AvaliCompanions {
     public static void reload(MinecraftServer server) {
         loadedFrom = null;
         get(server);
+    }
+
+    public static int maxCompanions(MinecraftServer server) {
+        get(server);
+        return datapackMax != null ? datapackMax : Config.MAX_COMPANIONS.get();
+    }
+
+    public static boolean maxCompanionsFromDatapack(MinecraftServer server) {
+        get(server);
+        return datapackMax != null;
+    }
+
+    private static Integer readDatapackMax(ResourceManager manager) {
+        List<Resource> stack = manager.getResourceStack(FILE);
+        if (stack.size() < 2) {
+            return null;
+        }
+        try (Reader modReader = stack.get(0).openAsReader(); Reader topReader = stack.get(stack.size() - 1).openAsReader()) {
+            JsonObject mod = JsonParser.parseReader(modReader).getAsJsonObject();
+            JsonObject top = JsonParser.parseReader(topReader).getAsJsonObject();
+            if (!top.has("max_companions")) {
+                return null;
+            }
+            int value = top.get("max_companions").getAsInt();
+            return mod.has("max_companions") && mod.get("max_companions").getAsInt() == value ? null : value;
+        } catch (Exception e) {
+            AvaliNexus.LOGGER.error("[AvaliNexus] Couldn't compare companion files {}", FILE, e);
+            return null;
+        }
     }
 
     private static Data load(ResourceManager manager) {

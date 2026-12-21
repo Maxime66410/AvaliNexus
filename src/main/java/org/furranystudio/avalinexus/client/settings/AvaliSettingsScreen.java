@@ -79,6 +79,7 @@ public class AvaliSettingsScreen extends Screen {
         new Section("gameplay", List.of(
             new Slider("avaliPackChance", 0, 100, 5, false, SliderFormat.PERCENT, false),
             new ServerToggle("breeding"),
+            new Slider("maxCompanions", 0, 10, 1, false, SliderFormat.NUMBER, false),
             new Slider("coldSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false),
             new Slider("liquidColdSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false))),
         new Section("debug", List.of(
@@ -112,6 +113,7 @@ public class AvaliSettingsScreen extends Screen {
     private final Screen parent;
     private final boolean local;
     private Map<String, String> serverValues;
+    private List<String> serverDatapack = List.of();
     private boolean serverEditable;
     private Slider sliding;
     private int slideValue;
@@ -137,6 +139,7 @@ public class AvaliSettingsScreen extends Screen {
 
     public void receive(SettingsPayload payload) {
         serverValues = new HashMap<>(payload.values());
+        serverDatapack = List.copyOf(payload.datapack());
         serverEditable = payload.editable();
     }
 
@@ -327,9 +330,9 @@ public class AvaliSettingsScreen extends Screen {
 
     private void renderSlider(GuiGraphicsExtractor graphics, Slider slider, List<Line> lines, int y, boolean overList, int mouseX, int mouseY) {
         Integer value = sliding == slider ? Integer.valueOf(slideValue) : sliderValue(slider);
-        boolean managed = managed(slider);
-        boolean enabled = editable(slider) && value != null && !managed;
-        renderRow(graphics, slider.key(), managed ? "avalinexus.settings.toughasnails" : "avalinexus.settings." + slider.key() + ".desc", lines, y,
+        String managed = managed(slider);
+        boolean enabled = editable(slider) && value != null && managed == null;
+        renderRow(graphics, slider.key(), managed != null ? managed : "avalinexus.settings." + slider.key() + ".desc", lines, y,
             SLIDER_WIDTH, enabled);
         int x = controlX(lines, SLIDER_WIDTH);
         int controlY = controlY(y);
@@ -363,8 +366,11 @@ public class AvaliSettingsScreen extends Screen {
         return slider.client() || serverEditable;
     }
 
-    private static boolean managed(Slider slider) {
-        return slider.cold() && ColdExposure.handledByToughAsNails();
+    private String managed(Slider slider) {
+        if (slider.cold() && ColdExposure.handledByToughAsNails()) {
+            return "avalinexus.settings.toughasnails";
+        }
+        return !slider.client() && !local && serverDatapack.contains(slider.key()) ? "avalinexus.settings.datapack" : null;
     }
 
     private String serverValue(String key) {
@@ -447,7 +453,7 @@ public class AvaliSettingsScreen extends Screen {
             playClick();
             return true;
         }
-        if (entry instanceof Slider slider && editable(slider) && !managed(slider) && sliderValue(slider) != null
+        if (entry instanceof Slider slider && editable(slider) && managed(slider) == null && sliderValue(slider) != null
             && inside(mouseX, mouseY, controlX(lines, SLIDER_WIDTH), controlY(y), SLIDER_WIDTH, CONTROL_HEIGHT)) {
             sliding = slider;
             slideTo(lines, mouseX);

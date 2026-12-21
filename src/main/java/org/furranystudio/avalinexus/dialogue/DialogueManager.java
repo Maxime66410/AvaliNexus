@@ -2,7 +2,7 @@
  * File: DialogueManager.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-18
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.dialogue;
 
@@ -228,7 +228,7 @@ public final class DialogueManager {
     private static boolean canRecruit(ServerPlayer player, AvaliEntity avali) {
         AvaliCompanions.Data data = AvaliCompanions.get(player.level().getServer());
         return !avali.isBaby() && !avali.isCompanion() && !avali.isBusy() && AvaliReputation.tier(player, avali.getPack()) == ReputationTier.ALLY
-            && CompanionData.get(player.level().getServer()).count(player.getUUID()) < data.maxCompanions()
+            && CompanionData.get(player.level().getServer()).count(player.getUUID()) < AvaliCompanions.maxCompanions(player.level().getServer())
             && (player.hasInfiniteMaterials() || count(player.getInventory(), data) >= data.priceCount());
     }
 
