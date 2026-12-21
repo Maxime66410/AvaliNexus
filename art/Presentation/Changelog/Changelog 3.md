@@ -11,3 +11,4 @@ Hewo everyone !
 - New setting **Avali names**, to show their names when you look at them, always or never
 - New setting **Avali packs**, to choose how often the wild packs appear
 - New setting **Breeding**, to stop the couples from having babies and laying eggs
+- New setting **Max companions**, to choose how many companions each player can recruit
