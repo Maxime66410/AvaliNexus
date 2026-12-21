@@ -2,12 +2,13 @@
  * File: AvaliPickupGoal.java
  * Author: Maxime66410
  * Created: 2026-10-17
- * Last Modified: 2026-10-18
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.entity.avali.goal;
 
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.AvaliBehavior;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
 
@@ -35,7 +36,7 @@ public class AvaliPickupGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (--checkCooldown > 0 || avali.isPassenger() || avali.isSleeping()) {
+        if (--checkCooldown > 0 || !Config.ITEM_PICKUP.get() || avali.isPassenger() || avali.isSleeping()) {
             return false;
         }
         checkCooldown = CHECK_INTERVAL;
@@ -45,7 +46,7 @@ public class AvaliPickupGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return walkTicks < MAX_WALK_TICKS && isWanted(target);
+        return Config.ITEM_PICKUP.get() && walkTicks < MAX_WALK_TICKS && isWanted(target);
     }
 
     @Override

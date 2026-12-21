@@ -576,6 +576,8 @@
   "avalinexus.settings.breeding.desc": "Las parejas tienen crías y ponen huevos",
   "avalinexus.settings.maxCompanions": "Compañeros máx.",
   "avalinexus.settings.maxCompanions.desc": "Compañeros que cada jugador puede reclutar",
+  "avalinexus.settings.itemPickup": "Los Avalis recogen objetos",
+  "avalinexus.settings.itemPickup.desc": "Recogen los objetos y los bloques del suelo",
   "avalinexus.settings.toughasnails": "Gestionado por Tough As Nails",
   "avalinexus.settings.datapack": "Definido por un datapack",
   "avalinexus.settings.server.local": "Se usan en tus mundos individuales",

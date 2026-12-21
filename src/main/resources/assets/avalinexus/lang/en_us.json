@@ -576,6 +576,8 @@
   "avalinexus.settings.breeding.desc": "Couples have babies and lay eggs",
   "avalinexus.settings.maxCompanions": "Max companions",
   "avalinexus.settings.maxCompanions.desc": "Companions each player can recruit",
+  "avalinexus.settings.itemPickup": "Avalis pick up items",
+  "avalinexus.settings.itemPickup.desc": "They pick up the items and blocks on the ground",
   "avalinexus.settings.toughasnails": "Managed by Tough As Nails",
   "avalinexus.settings.datapack": "Set by a datapack",
   "avalinexus.settings.server.local": "Used in your solo worlds",

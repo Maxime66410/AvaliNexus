@@ -2,7 +2,7 @@
  * File: CompanionGatherGoal.java
  * Author: Maxime66410
  * Created: 2026-10-19
- * Last Modified: 2026-10-19
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.entity.avali.goal;
 
@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.AvaliCompanions;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
 import org.furranystudio.avalinexus.entity.avali.CompanionRole;
@@ -36,7 +37,7 @@ public class CompanionGatherGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (--checkCooldown > 0 || !avali.isFollowingOwner() || avali.getRole() != CompanionRole.GATHERER || avali.isPassenger()) {
+        if (--checkCooldown > 0 || !Config.ITEM_PICKUP.get() || !avali.isFollowingOwner() || avali.getRole() != CompanionRole.GATHERER || avali.isPassenger()) {
             return false;
         }
         checkCooldown = CHECK_INTERVAL;
@@ -46,7 +47,8 @@ public class CompanionGatherGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return avali.isFollowingOwner() && avali.getRole() == CompanionRole.GATHERER && target != null && target.isAlive();
+        return Config.ITEM_PICKUP.get() && avali.isFollowingOwner() && avali.getRole() == CompanionRole.GATHERER && target != null
+            && target.isAlive();
     }
 
     @Override
