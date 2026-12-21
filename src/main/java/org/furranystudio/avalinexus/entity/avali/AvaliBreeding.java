@@ -2,7 +2,7 @@
  * File: AvaliBreeding.java
  * Author: Maxime66410
  * Created: 2026-10-20
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-21
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.effect.ModEffects;
 import org.furranystudio.avalinexus.item.ModItems;
 import org.furranystudio.avalinexus.reputation.AvaliReputation;
@@ -101,7 +102,7 @@ public final class AvaliBreeding {
         Data config = get(avali.level().getServer());
         if (avali.getPartnerId() != null) {
             AvaliEntity partner = avali.getPartner();
-            if (partner != null && avali.isFemale() && canHaveBaby(avali, partner) && isCalm(avali) && isCalm(partner)
+            if (Config.BREEDING.get() && partner != null && avali.isFemale() && canHaveBaby(avali, partner) && isCalm(avali) && isCalm(partner)
                     && avali.distanceTo(partner) <= config.baby().partnerDistance()
                     && avali.getGear().foodCount() >= config.baby().foodPerParent()
                     && partner.getGear().foodCount() >= config.baby().foodPerParent()
@@ -258,7 +259,7 @@ public final class AvaliBreeding {
 
     private static boolean useRation(AvaliEntity avali, ServerPlayer player, ItemStack stack, Data config) {
         AvaliEntity partner = avali.getPartner();
-        if (partner == null || avali.isInLove() || !canHaveBaby(avali, partner)) {
+        if (!Config.BREEDING.get() || partner == null || avali.isInLove() || !canHaveBaby(avali, partner)) {
             return false;
         }
         stack.consume(1, player);
@@ -285,7 +286,7 @@ public final class AvaliBreeding {
     public static void tickLove(AvaliEntity avali) {
         AvaliEntity partner = avali.getPartner();
         hearts(avali);
-        if (partner != null && partner.isInLove() && avali.isFemale()
+        if (Config.BREEDING.get() && partner != null && partner.isInLove() && avali.isFemale()
                 && avali.distanceTo(partner) <= get(avali.level().getServer()).baby().partnerDistance() && canHaveBaby(avali, partner)) {
             ServerPlayer cause = avali.getLoveCause();
             birth(avali, partner, cause != null ? cause : partner.getLoveCause());

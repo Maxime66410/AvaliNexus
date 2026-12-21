@@ -36,9 +36,10 @@ public final class Config {
     public static final ConfigValue<Boolean> AMMO_HUD = new ConfigValue<>("ammoHud", true);
     public static final ConfigValue<String> AVALI_NAMES = new ConfigValue<>("avaliNames", "look");
     public static final ConfigValue<Integer> AVALI_PACK_CHANCE = new ConfigValue<>("avaliPackChance", 100);
+    public static final ConfigValue<Boolean> BREEDING = new ConfigValue<>("breeding", true);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -51,7 +52,8 @@ public final class Config {
         AVALI_VISION_STRENGTH,
         AMMO_HUD,
         AVALI_NAMES,
-        AVALI_PACK_CHANCE
+        AVALI_PACK_CHANCE,
+        BREEDING
     };
 
     private Config() {
@@ -69,6 +71,7 @@ public final class Config {
         SettingsRegistry.register("ammoHud", new BoolSetting(AMMO_HUD));
         SettingsRegistry.register("avaliNames", new ChoiceSetting(AVALI_NAMES, AVALI_NAMES_OPTIONS));
         SettingsRegistry.register("avaliPackChance", new IntSetting(AVALI_PACK_CHANCE, 0, 100));
+        SettingsRegistry.register("breeding", new BoolSetting(BREEDING));
     }
 
     public static void load() {

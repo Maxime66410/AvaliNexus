@@ -572,6 +572,8 @@
   "avalinexus.settings.liquidColdSpeed.desc": "Congelación en los líquidos",
   "avalinexus.settings.avaliPackChance": "Grupos de Avalis",
   "avalinexus.settings.avaliPackChance.desc": "Probabilidad de que aparezca un grupo salvaje",
+  "avalinexus.settings.breeding": "Reproducción",
+  "avalinexus.settings.breeding.desc": "Las parejas tienen crías y ponen huevos",
   "avalinexus.settings.toughasnails": "Gestionado por Tough As Nails",
   "avalinexus.settings.server.local": "Se usan en tus mundos individuales",
   "avalinexus.settings.server.loading": "Esperando al servidor...",

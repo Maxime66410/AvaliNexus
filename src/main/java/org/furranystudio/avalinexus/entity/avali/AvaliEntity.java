@@ -283,6 +283,7 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         return level.getBlockState(pos.below()).is(Blocks.SNOW) || Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
+    // More awawi or no awawi :c
     private static boolean packAllowed(ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos) {
         int chance = Config.AVALI_PACK_CHANCE.get();
         if (chance >= 100 || reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
@@ -964,7 +965,7 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
                 breedCheck = AvaliBreeding.get(level().getServer()).checkSeconds() * 20;
                 AvaliBreeding.tick(this);
             }
-            if (isFemale() && !isBaby() && !isCompanion()) {
+            if (isFemale() && !isBaby() && !isCompanion() && Config.BREEDING.get()) {
                 tickEgg();
             }
             if (isInLove() && tickCount % LOVE_INTERVAL == 0) {

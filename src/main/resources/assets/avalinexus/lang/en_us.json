@@ -572,6 +572,8 @@
   "avalinexus.settings.liquidColdSpeed.desc": "Freezing in the liquids",
   "avalinexus.settings.avaliPackChance": "Avali packs",
   "avalinexus.settings.avaliPackChance.desc": "Chance for a wild pack to appear",
+  "avalinexus.settings.breeding": "Breeding",
+  "avalinexus.settings.breeding.desc": "Couples have babies and lay eggs",
   "avalinexus.settings.toughasnails": "Managed by Tough As Nails",
   "avalinexus.settings.server.local": "Used in your solo worlds",
   "avalinexus.settings.server.loading": "Waiting for the server...",
