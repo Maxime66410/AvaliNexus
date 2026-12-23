@@ -6,9 +6,9 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 40,
-    "separation": 12,
+    "type": "avalinexus:avali_spread",
+    "setting": "villageSpacing",
+    "separation_percent": 30,
     "salt": 20261022
   }
 }

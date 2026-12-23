@@ -48,10 +48,12 @@ public final class Config {
     public static final ConfigValue<Integer> RESTOCK_DAYS = new ConfigValue<>("restockDays", 1);
     public static final ConfigValue<Boolean> VILLAGES = new ConfigValue<>("villages", true);
     public static final ConfigValue<Boolean> CAMPS = new ConfigValue<>("camps", true);
+    public static final ConfigValue<Integer> VILLAGE_SPACING = new ConfigValue<>("villageSpacing", 40);
+    public static final ConfigValue<Integer> CAMP_SPACING = new ConfigValue<>("campSpacing", 24);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss", "buyPrices", "sellPrices", "restockDays", "villages", "camps");
-    public static final List<String> START_SETTINGS = List.of("villages", "camps");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss", "buyPrices", "sellPrices", "restockDays", "villages", "camps", "villageSpacing", "campSpacing");
+    public static final List<String> START_SETTINGS = List.of("villages", "camps", "villageSpacing", "campSpacing");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -76,7 +78,9 @@ public final class Config {
         SELL_PRICES,
         RESTOCK_DAYS,
         VILLAGES,
-        CAMPS
+        CAMPS,
+        VILLAGE_SPACING,
+        CAMP_SPACING
     };
 
     private Config() {
@@ -106,6 +110,8 @@ public final class Config {
         SettingsRegistry.register("restockDays", new IntSetting(RESTOCK_DAYS, 0, 30));
         SettingsRegistry.register("villages", new BoolSetting(VILLAGES));
         SettingsRegistry.register("camps", new BoolSetting(CAMPS));
+        SettingsRegistry.register("villageSpacing", new IntSetting(VILLAGE_SPACING, 10, 200));
+        SettingsRegistry.register("campSpacing", new IntSetting(CAMP_SPACING, 8, 200));
     }
 
     public static void load() {

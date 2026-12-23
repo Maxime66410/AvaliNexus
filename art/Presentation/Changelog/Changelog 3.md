@@ -23,3 +23,5 @@ Hewo everyone !
 - New setting **Shop restock**, to choose after how many days the Avali shops fill up again, or never
 - New setting **Avali villages**, to stop the Avali villages from appearing in the new chunks
 - New setting **Avali camps**, to stop the Avali nomad camps from appearing in the new chunks
+- New setting **Village spacing**, to choose how far the Avali villages are from each other
+- New setting **Camp spacing**, to choose how far the Avali nomad camps are from each other

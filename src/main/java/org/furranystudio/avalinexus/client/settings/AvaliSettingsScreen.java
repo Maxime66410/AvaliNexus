@@ -78,7 +78,9 @@ public class AvaliSettingsScreen extends Screen {
     private static final List<Section> SERVER = List.of(
         new Section("world", List.of(
             new ServerToggle("villages"),
-            new ServerToggle("camps"))),
+            new ServerToggle("camps"),
+            new Slider("villageSpacing", 10, 200, 1, false, SliderFormat.CHUNKS, false),
+            new Slider("campSpacing", 8, 200, 1, false, SliderFormat.CHUNKS, false))),
         new Section("gameplay", List.of(
             new Slider("avaliPackChance", 0, 100, 5, false, SliderFormat.PERCENT, false),
             new ServerToggle("breeding"),
@@ -234,13 +236,13 @@ public class AvaliSettingsScreen extends Screen {
                 String value = serverValue(toggle.key());
                 renderToggle(graphics, toggle.key(), value == null ? null : Boolean.valueOf(value),
                     serverEditable && value != null && !startLocked(toggle.key()), lines, y, overList, mouseX, mouseY);
-                if (startLocked(toggle.key()) && overList && inside(mouseX, mouseY, left + PADDING, y, rowWidth(lines), ROW_HEIGHT - 4)) {
-                    graphics.setTooltipForNextFrame(font.split(AvaliUi.reading(Component.translatable("avalinexus.settings.start_only")),
-                        Math.max(TOOLTIP_MIN_WIDTH, width / 3)), mouseX, mouseY);
-                }
             }
             case Slider slider -> renderSlider(graphics, slider, lines, y, overList, mouseX, mouseY);
             case Choice choice -> renderChoice(graphics, choice, lines, y, overList, mouseX, mouseY);
+        }
+        if (startLocked(entry.key()) && overList && inside(mouseX, mouseY, left + PADDING, y, rowWidth(lines), ROW_HEIGHT - 4)) {
+            graphics.setTooltipForNextFrame(font.split(AvaliUi.reading(Component.translatable("avalinexus.settings.start_only")),
+                Math.max(TOOLTIP_MIN_WIDTH, width / 3)), mouseX, mouseY);
         }
     }
 
@@ -383,7 +385,7 @@ public class AvaliSettingsScreen extends Screen {
     }
 
     private boolean editable(Slider slider) {
-        return slider.client() || serverEditable;
+        return slider.client() || serverEditable && !startLocked(slider.key());
     }
 
     private String managed(Slider slider) {

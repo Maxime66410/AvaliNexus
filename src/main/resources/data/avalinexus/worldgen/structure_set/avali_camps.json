@@ -6,9 +6,9 @@
     }
   ],
   "placement": {
-    "type": "minecraft:random_spread",
-    "spacing": 24,
-    "separation": 6,
+    "type": "avalinexus:avali_spread",
+    "setting": "campSpacing",
+    "separation_percent": 25,
     "salt": 20261020,
     "exclusion_zone": {
       "other_set": "avalinexus:avali_villages",
