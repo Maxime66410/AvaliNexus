@@ -104,7 +104,7 @@ public final class ModPackets {
     }
 
     private static void onChangeSetting(ChangeSettingPayload payload, ServerPlayer player) {
-        if (canEditSettings(player) && Config.SERVER_SETTINGS.contains(payload.key())
+        if (canEditSettings(player) && Config.SERVER_SETTINGS.contains(payload.key()) && !Config.START_SETTINGS.contains(payload.key())
             && SettingsRegistry.get(payload.key()).trySet(payload.value()) == null) {
             AvaliNexus.LOGGER.info("[AvaliNexus] {} set {} to {}", player.getName().getString(), payload.key(), payload.value());
             if (ShopManager.isPriceSetting(payload.key())) {

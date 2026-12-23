@@ -76,6 +76,8 @@ public class AvaliSettingsScreen extends Screen {
             new Slider("avaliVisionStrength", 0, 200, 5, false, SliderFormat.PERCENT, true))));
 
     private static final List<Section> SERVER = List.of(
+        new Section("world", List.of(
+            new ServerToggle("villages"))),
         new Section("gameplay", List.of(
             new Slider("avaliPackChance", 0, 100, 5, false, SliderFormat.PERCENT, false),
             new ServerToggle("breeding"),
@@ -117,6 +119,7 @@ public class AvaliSettingsScreen extends Screen {
     private static final int SCROLL_STEP = 12;
     private static final int SCREEN_MARGIN = 20;
     private static final int SEARCH_MAX_LENGTH = 64;
+    private static final int TOOLTIP_MIN_WIDTH = 120;
 
     private final Screen parent;
     private final boolean local;
@@ -228,8 +231,12 @@ public class AvaliSettingsScreen extends Screen {
             case Toggle toggle -> renderToggle(graphics, toggle.key(), toggle.value().get(), true, lines, y, overList, mouseX, mouseY);
             case ServerToggle toggle -> {
                 String value = serverValue(toggle.key());
-                renderToggle(graphics, toggle.key(), value == null ? null : Boolean.valueOf(value), serverEditable && value != null, lines, y,
-                    overList, mouseX, mouseY);
+                renderToggle(graphics, toggle.key(), value == null ? null : Boolean.valueOf(value),
+                    serverEditable && value != null && !startLocked(toggle.key()), lines, y, overList, mouseX, mouseY);
+                if (startLocked(toggle.key()) && overList && inside(mouseX, mouseY, left + PADDING, y, rowWidth(lines), ROW_HEIGHT - 4)) {
+                    graphics.setTooltipForNextFrame(font.split(AvaliUi.reading(Component.translatable("avalinexus.settings.start_only")),
+                        Math.max(TOOLTIP_MIN_WIDTH, width / 3)), mouseX, mouseY);
+                }
             }
             case Slider slider -> renderSlider(graphics, slider, lines, y, overList, mouseX, mouseY);
             case Choice choice -> renderChoice(graphics, choice, lines, y, overList, mouseX, mouseY);
@@ -281,6 +288,10 @@ public class AvaliSettingsScreen extends Screen {
         boolean hot = search.isFocused() || inside(mouseX, mouseY, x, y, boxWidth, SEARCH_HEIGHT);
         graphics.fill(x - 1, y - 1, x + boxWidth + 1, y + SEARCH_HEIGHT + 1, hot ? AvaliUi.ORANGE_GLOW : AvaliUi.PRIMARY_BORDER);
         graphics.fill(x, y, x + boxWidth, y + SEARCH_HEIGHT, AvaliUi.SECONDARY_BORDER);
+    }
+
+    private boolean startLocked(String key) {
+        return !local && Config.START_SETTINGS.contains(key);
     }
 
     private String serverNote() {
@@ -449,7 +460,7 @@ public class AvaliSettingsScreen extends Screen {
             playClick();
             return true;
         }
-        if (entry instanceof ServerToggle toggle && serverEditable && serverValue(toggle.key()) != null
+        if (entry instanceof ServerToggle toggle && serverEditable && serverValue(toggle.key()) != null && !startLocked(toggle.key())
             && inside(mouseX, mouseY, controlX(lines, toggleWidth()), controlY(y), toggleWidth(), CONTROL_HEIGHT)) {
             commit(toggle.key(), String.valueOf(!Boolean.parseBoolean(serverValue(toggle.key()))));
             playClick();

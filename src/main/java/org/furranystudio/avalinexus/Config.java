@@ -46,9 +46,11 @@ public final class Config {
     public static final ConfigValue<Integer> BUY_PRICES = new ConfigValue<>("buyPrices", 100);
     public static final ConfigValue<Integer> SELL_PRICES = new ConfigValue<>("sellPrices", 100);
     public static final ConfigValue<Integer> RESTOCK_DAYS = new ConfigValue<>("restockDays", 1);
+    public static final ConfigValue<Boolean> VILLAGES = new ConfigValue<>("villages", true);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss", "buyPrices", "sellPrices", "restockDays");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss", "buyPrices", "sellPrices", "restockDays", "villages");
+    public static final List<String> START_SETTINGS = List.of("villages");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -71,7 +73,8 @@ public final class Config {
         REPUTATION_LOSS,
         BUY_PRICES,
         SELL_PRICES,
-        RESTOCK_DAYS
+        RESTOCK_DAYS,
+        VILLAGES
     };
 
     private Config() {
@@ -99,6 +102,7 @@ public final class Config {
         SettingsRegistry.register("buyPrices", new IntSetting(BUY_PRICES, 10, 500));
         SettingsRegistry.register("sellPrices", new IntSetting(SELL_PRICES, 10, 500));
         SettingsRegistry.register("restockDays", new IntSetting(RESTOCK_DAYS, 0, 30));
+        SettingsRegistry.register("villages", new BoolSetting(VILLAGES));
     }
 
     public static void load() {

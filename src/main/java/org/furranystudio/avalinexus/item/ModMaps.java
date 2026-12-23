@@ -2,7 +2,7 @@
  * File: ModMaps.java
  * Author: Maxime66410
  * Created: 2026-11-11
- * Last Modified: 2026-11-11
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.item;
 
@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.registry.ModRegistry;
 import org.furranystudio.avalinexus.registry.RegistryEntry;
 
@@ -61,6 +62,9 @@ public final class ModMaps {
 
     public static Optional<ItemStack> create(ServerLevel level, BlockPos origin, Item item) {
         boolean village = item == AVALI_VILLAGE_MAP.get();
+        if (village && !Config.VILLAGES.get()) {
+            return Optional.empty();
+        }
         Optional<HolderSet.Named<Structure>> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
             .get(village ? ON_AVALI_VILLAGE_MAPS : ON_AVALI_CAMP_MAPS);
         if (structures.isEmpty()) {

@@ -28,6 +28,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.archive.ArchiveData;
 import org.furranystudio.avalinexus.dialogue.DialogueData;
 import org.furranystudio.avalinexus.dialogue.DialogueManager;
@@ -288,6 +289,11 @@ public final class AvaliNexusCommand {
         SettingsRegistry.Setting setting = SettingsRegistry.get(parameter);
         if (setting == null) {
             context.getSource().sendFailure(Component.translatable("avalinexus.settings.unknown", parameter));
+            return 0;
+        }
+
+        if (Config.START_SETTINGS.contains(parameter)) {
+            context.getSource().sendFailure(Component.translatable("avalinexus.settings.start_only.command", parameter));
             return 0;
         }
 

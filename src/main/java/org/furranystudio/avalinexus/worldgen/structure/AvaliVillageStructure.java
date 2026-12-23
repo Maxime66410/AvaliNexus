@@ -2,7 +2,7 @@
  * File: AvaliVillageStructure.java
  * Author: Maxime66410
  * Created: 2026-10-22
- * Last Modified: 2026-11-11
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.worldgen.structure;
 
@@ -54,6 +54,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.block.ModBlocks;
 import org.furranystudio.avalinexus.block.tank.GrapheneTankBlockEntity;
 import org.furranystudio.avalinexus.block.tank.TankStructure;
@@ -184,7 +185,7 @@ public class AvaliVillageStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         int x = context.chunkPos().getMiddleBlockX();
         int z = context.chunkPos().getMiddleBlockZ();
-        if (layouts.isEmpty() || !isFlatAndDry(context, x, z)) {
+        if (!Config.VILLAGES.get() || layouts.isEmpty() || !isFlatAndDry(context, x, z)) {
             return Optional.empty();
         }
         Layout layout = pickLayout(context.random());
