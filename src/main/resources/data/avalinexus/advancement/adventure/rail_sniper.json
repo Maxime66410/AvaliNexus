@@ -1,0 +1,40 @@
+{
+  "parent": "avalinexus:adventure/rail_shot",
+  "criteria": {
+    "made_rail_sniper": {
+      "conditions": {
+        "event": "sniper"
+      },
+      "trigger": "avalinexus:avali_event"
+    },
+    "smithed_rail_sniper": {
+      "conditions": {
+        "recipes": "avalinexus:rail_sniper_smithing"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.rail_sniper.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "avalinexus:rail_sniper"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.rail_sniper.title"
+    }
+  },
+  "requirements": [
+    [
+      "made_rail_sniper",
+      "smithed_rail_sniper"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.Config;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
 import org.furranystudio.avalinexus.entity.avali.expression.AvaliGesture;
 import org.furranystudio.avalinexus.item.ModItems;
@@ -75,6 +76,7 @@ public final class ShopManager {
             if (done) {
                 remove(inventory, stack -> ItemStack.isSameItemSameComponents(stack, nexite), price);
                 give(player, offer.item().copy());
+                ModTriggers.event(player, ModTriggers.SHOP_BUY);
             }
         } else {
             done = owned(inventory, offer) >= offer.item().getCount();

@@ -1,0 +1,29 @@
+{
+  "parent": "avalinexus:adventure/workbench",
+  "criteria": {
+    "fired_rail_gun": {
+      "conditions": {
+        "event": "rail_shot"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.rail_shot.description"
+    },
+    "icon": {
+      "id": "avalinexus:rail_pistol"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.rail_shot.title"
+    }
+  },
+  "requirements": [
+    [
+      "fired_rail_gun"
+    ]
+  ]
+}

@@ -2,7 +2,7 @@
  * File: AvaliEntity.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-12-22
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -83,6 +83,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.Config;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.dialogue.DialogueManager;
 import org.furranystudio.avalinexus.effect.ModEffects;
 import org.furranystudio.avalinexus.entity.ModEntities;
@@ -725,10 +726,10 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         }
     }
 
-    public static void hatch(ServerLevel level, Vec3 pos, float yRot) {
+    public static boolean hatch(ServerLevel level, Vec3 pos, float yRot) {
         AvaliEntity kit = ModEntities.AVALI.get().create(level, EntitySpawnReason.TRIGGERED);
         if (kit == null) {
-            return;
+            return false;
         }
         kit.setBaby(true);
         kit.snapTo(pos.x, pos.y, pos.z, yRot, 0.0F);
@@ -742,6 +743,7 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         kit.finalizeSpawn(level, level.getCurrentDifficultyAt(kit.blockPosition()), EntitySpawnReason.TRIGGERED, data);
         level.addFreshEntityWithPassengers(kit);
         AvaliNexus.debug("{}: hatched, joins {}", kit.debugName(), member != null ? "the pack of " + member.getName().getString() : "a new pack");
+        return true;
     }
 
     private AvaliEntity openPack(ServerLevel level) {
@@ -1203,6 +1205,7 @@ public class AvaliEntity extends AgeableMob implements GeoEntity {
         setWaiting(false);
         setTarget(null);
         CompanionData.get(player.level().getServer()).add(player.getUUID(), getUUID());
+        ModTriggers.event(player, ModTriggers.RECRUIT);
     }
 
     public void dismiss() {

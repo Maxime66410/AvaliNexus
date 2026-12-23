@@ -1,0 +1,32 @@
+{
+  "parent": "avalinexus:adventure/avali_village",
+  "criteria": {
+    "heard_concert": {
+      "conditions": {
+        "event": "concert"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.concert.description"
+    },
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "avalinexus:avali_note"
+      }
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.concert.title"
+    }
+  },
+  "requirements": [
+    [
+      "heard_concert"
+    ]
+  ]
+}

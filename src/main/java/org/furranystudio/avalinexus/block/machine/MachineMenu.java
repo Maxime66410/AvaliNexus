@@ -2,11 +2,12 @@
  * File: MachineMenu.java
  * Author: Maxime66410
  * Created: 2026-10-15
- * Last Modified: 2026-10-15
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.block.machine;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 
 import java.util.List;
 
@@ -118,6 +120,7 @@ public abstract class MachineMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, machineSlots, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+            tookFromMachine(player, slot.getContainerSlot(), copy);
         } else if (!moveIntoMachine(stack)) {
             return ItemStack.EMPTY;
         }
@@ -139,11 +142,29 @@ public abstract class MachineMenu extends AbstractContainerMenu {
         return moved;
     }
 
+    protected List<String> takeEvents(int index, ItemStack stack) {
+        return List.of();
+    }
+
+    private void tookFromMachine(Player player, int index, ItemStack stack) {
+        if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty()) {
+            for (String event : takeEvents(index, stack)) {
+                ModTriggers.event(serverPlayer, event);
+            }
+        }
+    }
+
     protected void addMachineSlot(Container container, int index, int x, int y) {
         addSlot(new Slot(container, index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return container.canPlaceItem(index, stack);
+            }
+
+            @Override
+            public void onTake(Player player, ItemStack stack) {
+                tookFromMachine(player, index, stack);
+                super.onTake(player, stack);
             }
         });
     }
@@ -158,6 +179,12 @@ public abstract class MachineMenu extends AbstractContainerMenu {
             @Override
             public int getMaxStackSize() {
                 return 1;
+            }
+
+            @Override
+            public void onTake(Player player, ItemStack stack) {
+                tookFromMachine(player, index, stack);
+                super.onTake(player, stack);
             }
         });
     }

@@ -2,7 +2,7 @@
  * File: AmmoniaRefineryMenu.java
  * Author: Maxime66410
  * Created: 2026-10-15
- * Last Modified: 2026-10-15
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.block.refinery;
 
@@ -12,7 +12,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.block.machine.MachineMenu;
+import org.furranystudio.avalinexus.fluid.AvaliFluidKind;
+import org.furranystudio.avalinexus.fluid.ModFluids;
 import org.furranystudio.avalinexus.inventory.ModMenus;
 
 import java.util.List;
@@ -52,5 +55,11 @@ public class AmmoniaRefineryMenu extends MachineMenu {
         addBucketSlot(container, AmmoniaRefineryBlockEntity.OUTPUT_BUCKET, OUTPUT_X);
         addMachineSlot(container, AmmoniaRefineryBlockEntity.INGREDIENT, INGREDIENT_X, INGREDIENT_Y);
         addMachineSlot(container, AmmoniaRefineryBlockEntity.COAL, INGREDIENT_X, COAL_Y);
+    }
+
+    @Override
+    protected List<String> takeEvents(int index, ItemStack stack) {
+        return index == AmmoniaRefineryBlockEntity.OUTPUT_BUCKET && stack.is(ModFluids.bucket(AvaliFluidKind.FUEL))
+            ? List.of(ModTriggers.REFINERY) : List.of();
     }
 }

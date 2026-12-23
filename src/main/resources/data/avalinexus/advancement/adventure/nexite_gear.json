@@ -1,0 +1,44 @@
+{
+  "parent": "avalinexus:adventure/nexite",
+  "criteria": {
+    "nexite_gear": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "avalinexus:nexite_helmet",
+              "avalinexus:nexite_chestplate",
+              "avalinexus:nexite_leggings",
+              "avalinexus:nexite_boots",
+              "avalinexus:nexite_sword",
+              "avalinexus:nexite_pickaxe",
+              "avalinexus:nexite_axe",
+              "avalinexus:nexite_shovel",
+              "avalinexus:nexite_hoe",
+              "avalinexus:nexite_spear"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.nexite_gear.description"
+    },
+    "icon": {
+      "id": "avalinexus:nexite_chestplate"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.nexite_gear.title"
+    }
+  },
+  "requirements": [
+    [
+      "nexite_gear"
+    ]
+  ]
+}

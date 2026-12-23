@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "entered_polar_taiga": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "avalinexus:polar_taiga"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "avalinexus:block/packed_snow/packed_snow",
+    "description": {
+      "translate": "advancements.avalinexus.polar_taiga.description"
+    },
+    "icon": {
+      "id": "avalinexus:avali_feather"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.polar_taiga.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered_polar_taiga"
+    ]
+  ]
+}

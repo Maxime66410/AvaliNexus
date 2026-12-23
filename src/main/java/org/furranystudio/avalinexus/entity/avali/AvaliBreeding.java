@@ -2,7 +2,7 @@
  * File: AvaliBreeding.java
  * Author: Maxime66410
  * Created: 2026-10-20
- * Last Modified: 2026-12-21
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.entity.avali;
 
@@ -28,6 +28,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.Config;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.effect.ModEffects;
 import org.furranystudio.avalinexus.item.ModItems;
 import org.furranystudio.avalinexus.reputation.AvaliReputation;
@@ -185,6 +186,7 @@ public final class AvaliBreeding {
         }
         if (cause != null) {
             ExperienceOrb.award(level, mother.position(), Mth.nextInt(mother.getRandom(), config.birth().xpMin(), config.birth().xpMax()));
+            ModTriggers.event(cause, ModTriggers.HATCH);
         }
         Set<ServerPlayer> told = new HashSet<>(level.getEntitiesOfClass(ServerPlayer.class,
             mother.getBoundingBox().inflate(config.birth().messageRadius()), player -> player.distanceTo(mother) <= config.birth().messageRadius()));

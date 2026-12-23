@@ -1,0 +1,37 @@
+{
+  "parent": "avalinexus:adventure/avali_camp",
+  "criteria": {
+    "entered_avali_village": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "avalinexus:avali_village"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.avali_village.description"
+    },
+    "icon": {
+      "id": "avalinexus:avali_village_map"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.avali_village.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered_avali_village"
+    ]
+  ]
+}

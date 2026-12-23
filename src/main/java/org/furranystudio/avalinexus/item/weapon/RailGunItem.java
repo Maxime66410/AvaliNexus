@@ -2,7 +2,7 @@
  * File: RailGunItem.java
  * Author: Maxime66410
  * Created: 2026-09-29
- * Last Modified: 2026-11-02
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.item.weapon;
 
@@ -37,6 +37,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.client.weapon.RailGunRenderer;
 import org.furranystudio.avalinexus.entity.projectile.NexiteQuill;
 import org.furranystudio.avalinexus.registry.RegistryEntry;
@@ -246,6 +247,7 @@ public class RailGunItem extends Item implements GeoItem {
             Projectile.spawnProjectileFromRotation((serverLevel, shooter, stack) -> new NexiteQuill(serverLevel, shooter, stats.damage()),
                 level, new ItemStack(RailWeapons.NEXITE_QUILL.get()), player, 0.0F, stats.speed(), spread);
         }
+        ModTriggers.event(player, ModTriggers.RAIL_SHOT);
         if (!creative) {
             gun.set(RailWeapons.AMMO.get(), ammo - 1);
         }

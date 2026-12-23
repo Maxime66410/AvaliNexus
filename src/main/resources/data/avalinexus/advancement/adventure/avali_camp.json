@@ -1,0 +1,37 @@
+{
+  "parent": "avalinexus:adventure/polar_taiga",
+  "criteria": {
+    "entered_avali_camp": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "avalinexus:avali_camp"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.avali_camp.description"
+    },
+    "icon": {
+      "id": "avalinexus:avali_camp_map"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.avali_camp.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered_avali_camp"
+    ]
+  ]
+}

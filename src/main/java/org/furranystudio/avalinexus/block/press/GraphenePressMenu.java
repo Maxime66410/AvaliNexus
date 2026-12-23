@@ -2,7 +2,7 @@
  * File: GraphenePressMenu.java
  * Author: Maxime66410
  * Created: 2026-10-16
- * Last Modified: 2026-10-16
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.block.press;
 
@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.block.machine.MachineMenu;
 import org.furranystudio.avalinexus.inventory.ModMenus;
 
@@ -51,5 +52,10 @@ public class GraphenePressMenu extends MachineMenu {
         addMachineSlot(container, GraphenePressBlockEntity.COAL, INGREDIENT_X, COAL_Y);
         addMachineSlot(container, GraphenePressBlockEntity.SHARD, INGREDIENT_X, SHARD_Y);
         addMachineSlot(container, GraphenePressBlockEntity.OUTPUT, OUTPUT_X, OUTPUT_Y);
+    }
+
+    @Override
+    protected List<String> takeEvents(int index, ItemStack stack) {
+        return index == GraphenePressBlockEntity.OUTPUT ? List.of(ModTriggers.PRESS) : List.of();
     }
 }

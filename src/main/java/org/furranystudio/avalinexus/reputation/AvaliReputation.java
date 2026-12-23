@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.Config;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.entity.avali.AvaliAppearance;
 import org.furranystudio.avalinexus.entity.avali.AvaliNames;
 import org.furranystudio.avalinexus.network.ModNetworking;
@@ -177,6 +178,9 @@ public final class AvaliReputation {
         if (before != after) {
             player.sendSystemMessage(Component.translatable("avalinexus.reputation.changed",
                 Component.translatable("avalinexus.pack." + pack), after.label().copy().withColor(after.color())), true);
+        }
+        if (after == ReputationTier.FRIENDLY || after == ReputationTier.ALLY) {
+            ModTriggers.event(player, ModTriggers.PACK_FRIEND);
         }
     }
 

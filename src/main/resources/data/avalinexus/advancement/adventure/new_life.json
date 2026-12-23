@@ -1,0 +1,29 @@
+{
+  "parent": "avalinexus:adventure/companion",
+  "criteria": {
+    "welcomed_baby": {
+      "conditions": {
+        "event": "hatch"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.new_life.description"
+    },
+    "icon": {
+      "id": "avalinexus:avali_egg"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.new_life.title"
+    }
+  },
+  "requirements": [
+    [
+      "welcomed_baby"
+    ]
+  ]
+}

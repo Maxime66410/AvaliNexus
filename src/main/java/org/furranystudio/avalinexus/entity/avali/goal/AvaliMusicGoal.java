@@ -2,17 +2,19 @@
  * File: AvaliMusicGoal.java
  * Author: Maxime66410
  * Created: 2026-10-18
- * Last Modified: 2026-12-21
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.entity.avali.goal;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.Config;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.entity.avali.AvaliBehavior;
 import org.furranystudio.avalinexus.entity.avali.AvaliConcert;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
@@ -33,6 +35,7 @@ public class AvaliMusicGoal extends Goal {
     private static final double WALK_SPEED = 0.8;
     private static final double LOOK_RANGE = 8.0;
     private static final double PARTICLE_HEIGHT = 0.3;
+    private static final double LISTEN_RANGE = 16.0;
 
     private final AvaliEntity avali;
     private int checkCooldown;
@@ -158,6 +161,13 @@ public class AvaliMusicGoal extends Goal {
                 concert.end(level, silenceTicks(music));
             }
             return;
+        }
+        if (concert.leader() == avali && elapsed % TICKS_PER_SECOND == 0) {
+            for (ServerPlayer player : level.players()) {
+                if (player.position().distanceTo(concert.center()) <= LISTEN_RANGE) {
+                    ModTriggers.event(player, ModTriggers.CONCERT);
+                }
+            }
         }
         AvaliMusic.Part played = song.parts().get(part);
         int[] notes = played.notes().get((int) elapsed);

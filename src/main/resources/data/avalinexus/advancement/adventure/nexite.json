@@ -1,0 +1,33 @@
+{
+  "parent": "avalinexus:adventure/polar_taiga",
+  "criteria": {
+    "nexite_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "avalinexus:nexite_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.nexite.description"
+    },
+    "icon": {
+      "id": "avalinexus:nexite_shard"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.nexite.title"
+    }
+  },
+  "requirements": [
+    [
+      "nexite_shard"
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "avalinexus:adventure/graphene",
+  "criteria": {
+    "refined_fuel": {
+      "conditions": {
+        "event": "refinery"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.refinery.description"
+    },
+    "icon": {
+      "id": "avalinexus:fuel_bucket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.refinery.title"
+    }
+  },
+  "requirements": [
+    [
+      "refined_fuel"
+    ]
+  ]
+}

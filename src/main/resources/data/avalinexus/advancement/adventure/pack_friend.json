@@ -1,0 +1,29 @@
+{
+  "parent": "avalinexus:adventure/first_trade",
+  "criteria": {
+    "friendly_with_pack": {
+      "conditions": {
+        "event": "pack_friend"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.pack_friend.description"
+    },
+    "icon": {
+      "id": "avalinexus:bond_feather"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.pack_friend.title"
+    }
+  },
+  "requirements": [
+    [
+      "friendly_with_pack"
+    ]
+  ]
+}

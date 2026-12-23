@@ -2,13 +2,14 @@
  * File: AvaliNexus.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-14
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.DispenserBlock;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.block.ModBlockEntities;
 import org.furranystudio.avalinexus.block.ModBlocks;
 import org.furranystudio.avalinexus.block.AerogelBlocks;
@@ -63,6 +64,7 @@ public final class AvaliNexus {
         ModCreativeTabs.init();
         ModFeatures.init();
         ModStructures.init();
+        ModTriggers.init();
         ModPackets.init();
     }
 

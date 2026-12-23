@@ -2,7 +2,7 @@
  * File: WeaponWorkbenchMenu.java
  * Author: Maxime66410
  * Created: 2026-10-16
- * Last Modified: 2026-10-16
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.block.workbench;
 
@@ -13,8 +13,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
+import org.furranystudio.avalinexus.advancement.ModTriggers;
 import org.furranystudio.avalinexus.block.machine.MachineMenu;
 import org.furranystudio.avalinexus.inventory.ModMenus;
+import org.furranystudio.avalinexus.item.weapon.RailWeapons;
 
 import java.util.List;
 
@@ -63,6 +65,14 @@ public class WeaponWorkbenchMenu extends MachineMenu {
             addMachineSlot(container, WeaponWorkbenchBlockEntity.FIRST_INGREDIENT + i, GRID_X + i % 3 * 18, GRID_Y + i / 3 * 18);
         }
         addMachineSlot(container, WeaponWorkbenchBlockEntity.OUTPUT, OUTPUT_X, OUTPUT_Y);
+    }
+
+    @Override
+    protected List<String> takeEvents(int index, ItemStack stack) {
+        if (index != WeaponWorkbenchBlockEntity.OUTPUT) {
+            return List.of();
+        }
+        return stack.is(RailWeapons.RAIL_SNIPER.get()) ? List.of(ModTriggers.WORKBENCH, ModTriggers.SNIPER) : List.of(ModTriggers.WORKBENCH);
     }
 
     public int selected() {

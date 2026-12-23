@@ -1,0 +1,29 @@
+{
+  "parent": "avalinexus:adventure/nexite",
+  "criteria": {
+    "pressed_graphene": {
+      "conditions": {
+        "event": "press"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.graphene.description"
+    },
+    "icon": {
+      "id": "avalinexus:graphene_press"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.graphene.title"
+    }
+  },
+  "requirements": [
+    [
+      "pressed_graphene"
+    ]
+  ]
+}

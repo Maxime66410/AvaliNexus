@@ -1,0 +1,33 @@
+{
+  "parent": "avalinexus:adventure/pack_friend",
+  "criteria": {
+    "recruited_companion": {
+      "conditions": {
+        "event": "recruit"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.companion.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "avalinexus:bond_feather"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.companion.title"
+    }
+  },
+  "requirements": [
+    [
+      "recruited_companion"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

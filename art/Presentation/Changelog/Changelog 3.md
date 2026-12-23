@@ -26,3 +26,4 @@ Hewo everyone !
 - New setting **Village spacing**, to choose how far the Avali villages are from each other
 - New setting **Camp spacing**, to choose how far the Avali nomad camps are from each other
 - New setting **Polar taiga weight**, to choose how often the polar taiga appears in the new worlds, or never
+- New **Avali Nexus** advancements tab, with 15 advancements to unlock

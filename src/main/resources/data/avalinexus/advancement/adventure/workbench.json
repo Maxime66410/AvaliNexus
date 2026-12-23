@@ -1,0 +1,29 @@
+{
+  "parent": "avalinexus:adventure/refinery",
+  "criteria": {
+    "used_workbench": {
+      "conditions": {
+        "event": "workbench"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.workbench.description"
+    },
+    "icon": {
+      "id": "avalinexus:weapon_workbench"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.workbench.title"
+    }
+  },
+  "requirements": [
+    [
+      "used_workbench"
+    ]
+  ]
+}

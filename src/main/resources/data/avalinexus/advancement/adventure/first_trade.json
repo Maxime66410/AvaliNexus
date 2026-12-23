@@ -1,0 +1,29 @@
+{
+  "parent": "avalinexus:adventure/avali_village",
+  "criteria": {
+    "bought_from_shop": {
+      "conditions": {
+        "event": "shop_buy"
+      },
+      "trigger": "avalinexus:avali_event"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.avalinexus.first_trade.description"
+    },
+    "icon": {
+      "id": "avalinexus:nest_ration"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.avalinexus.first_trade.title"
+    }
+  },
+  "requirements": [
+    [
+      "bought_from_shop"
+    ]
+  ]
+}
