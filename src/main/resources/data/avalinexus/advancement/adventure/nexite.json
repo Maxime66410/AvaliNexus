@@ -1,5 +1,5 @@
 {
-  "parent": "avalinexus:adventure/polar_taiga",
+  "parent": "avalinexus:adventure/root",
   "criteria": {
     "nexite_shard": {
       "conditions": {

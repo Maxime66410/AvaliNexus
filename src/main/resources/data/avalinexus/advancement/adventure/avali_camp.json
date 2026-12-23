@@ -1,5 +1,5 @@
 {
-  "parent": "avalinexus:adventure/polar_taiga",
+  "parent": "avalinexus:adventure/root",
   "criteria": {
     "entered_avali_camp": {
       "conditions": {

@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "avali_nexus_item": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#avalinexus:avali_nexus_items"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "avalinexus:block/packed_snow/packed_snow",
+    "description": {
+      "translate": "advancements.avalinexus.root.description"
+    },
+    "icon": {
+      "id": "avalinexus:avali_feather"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.avalinexus.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "avali_nexus_item"
+    ]
+  ]
+}
