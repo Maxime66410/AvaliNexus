@@ -582,6 +582,8 @@
   "avalinexus.settings.avaliMusic.desc": "Avalis play music alone or with their pack",
   "avalinexus.settings.rareSkinChance": "Rare skin chance",
   "avalinexus.settings.rareSkinChance.desc": "Chance for a new Avali to have a rare skin",
+  "avalinexus.settings.reputationGain": "Reputation gain",
+  "avalinexus.settings.reputationGain.desc": "Reputation you get with the Avali packs",
   "avalinexus.settings.toughasnails": "Managed by Tough As Nails",
   "avalinexus.settings.datapack": "Set by a datapack",
   "avalinexus.settings.server.local": "Used in your solo worlds",

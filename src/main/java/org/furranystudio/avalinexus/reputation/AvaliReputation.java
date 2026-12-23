@@ -2,7 +2,7 @@
  * File: AvaliReputation.java
  * Author: Maxime66410
  * Created: 2026-10-19
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.reputation;
 
@@ -15,7 +15,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.AvaliAppearance;
 import org.furranystudio.avalinexus.entity.avali.AvaliNames;
 import org.furranystudio.avalinexus.network.ModNetworking;
@@ -136,14 +138,24 @@ public final class AvaliReputation {
         int gift = standing.capDay() == day ? standing.giftGained() : 0;
         int trade = standing.capDay() == day ? standing.tradeGained() : 0;
         int amount = config.amount(change);
+        float gain = Config.REPUTATION_GAIN.get() / 100.0F;
+        if (amount > 0) {
+            amount = scale(amount, gain, player.getRandom());
+        }
         if (change == Change.GIFT) {
-            amount = Math.min(amount, Math.max(0, config.giftCap() - gift));
+            amount = Math.min(amount, Math.max(0, Math.round(config.giftCap() * gain) - gift));
             gift += amount;
         } else if (change == Change.TRADE) {
-            amount = Math.min(amount, Math.max(0, config.tradeCap() - trade));
+            amount = Math.min(amount, Math.max(0, Math.round(config.tradeCap() * gain) - trade));
             trade += amount;
         }
         apply(player, pack, standing.value() + amount, day, gift, trade, change.name().toLowerCase());
+    }
+
+    private static int scale(int amount, float multiplier, RandomSource random) {
+        float scaled = amount * multiplier;
+        int whole = Mth.floor(scaled);
+        return random.nextFloat() < scaled - whole ? whole + 1 : whole;
     }
 
     public static void set(ServerPlayer player, String pack, int value) {

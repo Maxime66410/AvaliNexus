@@ -582,6 +582,8 @@
   "avalinexus.settings.avaliMusic.desc": "Los Avalis tocan música solos o en grupo",
   "avalinexus.settings.rareSkinChance": "Probabilidad de skins raras",
   "avalinexus.settings.rareSkinChance.desc": "Probabilidad de que un nuevo Avali tenga una skin rara",
+  "avalinexus.settings.reputationGain": "Ganancia de reputación",
+  "avalinexus.settings.reputationGain.desc": "Reputación que ganas con los grupos de Avalis",
   "avalinexus.settings.toughasnails": "Gestionado por Tough As Nails",
   "avalinexus.settings.datapack": "Definido por un datapack",
   "avalinexus.settings.server.local": "Se usan en tus mundos individuales",
