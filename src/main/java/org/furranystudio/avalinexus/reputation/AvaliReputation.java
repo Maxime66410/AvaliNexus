@@ -141,6 +141,8 @@ public final class AvaliReputation {
         float gain = Config.REPUTATION_GAIN.get() / 100.0F;
         if (amount > 0) {
             amount = scale(amount, gain, player.getRandom());
+        } else if (amount < 0) {
+            amount = scale(amount, Config.REPUTATION_LOSS.get() / 100.0F, player.getRandom());
         }
         if (change == Change.GIFT) {
             amount = Math.min(amount, Math.max(0, Math.round(config.giftCap() * gain) - gift));
