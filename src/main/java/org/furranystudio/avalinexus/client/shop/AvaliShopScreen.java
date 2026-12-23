@@ -2,7 +2,7 @@
  * File: AvaliShopScreen.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-10-22
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.client.shop;
 
@@ -74,6 +74,12 @@ public class AvaliShopScreen extends Screen {
         if (offer >= 0 && offer < offers.size()) {
             ShopOffer old = offers.get(offer);
             offers.set(offer, old.withUses(uses));
+        }
+    }
+
+    public void updatePrices(List<Integer> prices) {
+        for (int i = 0; i < Math.min(prices.size(), offers.size()); i++) {
+            offers.set(i, offers.get(i).withPrice(prices.get(i)));
         }
     }
 

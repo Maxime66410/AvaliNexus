@@ -43,9 +43,10 @@ public final class Config {
     public static final ConfigValue<Integer> RARE_SKIN_CHANCE = new ConfigValue<>("rareSkinChance", 100);
     public static final ConfigValue<Integer> REPUTATION_GAIN = new ConfigValue<>("reputationGain", 100);
     public static final ConfigValue<Integer> REPUTATION_LOSS = new ConfigValue<>("reputationLoss", 100);
+    public static final ConfigValue<Integer> BUY_PRICES = new ConfigValue<>("buyPrices", 100);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss", "buyPrices");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -65,7 +66,8 @@ public final class Config {
         AVALI_MUSIC,
         RARE_SKIN_CHANCE,
         REPUTATION_GAIN,
-        REPUTATION_LOSS
+        REPUTATION_LOSS,
+        BUY_PRICES
     };
 
     private Config() {
@@ -90,6 +92,7 @@ public final class Config {
         SettingsRegistry.register("rareSkinChance", new IntSetting(RARE_SKIN_CHANCE, 0, 500));
         SettingsRegistry.register("reputationGain", new IntSetting(REPUTATION_GAIN, 0, 500));
         SettingsRegistry.register("reputationLoss", new IntSetting(REPUTATION_LOSS, 0, 500));
+        SettingsRegistry.register("buyPrices", new IntSetting(BUY_PRICES, 10, 500));
     }
 
     public static void load() {

@@ -586,6 +586,8 @@
   "avalinexus.settings.reputationGain.desc": "Reputación que ganas con los grupos de Avalis",
   "avalinexus.settings.reputationLoss": "Pérdida de reputación",
   "avalinexus.settings.reputationLoss.desc": "Reputación que pierdes con los grupos de Avalis",
+  "avalinexus.settings.buyPrices": "Precios de compra",
+  "avalinexus.settings.buyPrices.desc": "Lo que pagas a los Avalis en sus tiendas",
   "avalinexus.settings.toughasnails": "Gestionado por Tough As Nails",
   "avalinexus.settings.datapack": "Definido por un datapack",
   "avalinexus.settings.server.local": "Se usan en tus mundos individuales",

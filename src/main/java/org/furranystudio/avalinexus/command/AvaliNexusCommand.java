@@ -2,7 +2,7 @@
  * File: AvaliNexusCommand.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-12-21
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.command;
 
@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import org.furranystudio.avalinexus.AvaliNexus;
 import org.furranystudio.avalinexus.archive.ArchiveData;
 import org.furranystudio.avalinexus.dialogue.DialogueData;
+import org.furranystudio.avalinexus.dialogue.DialogueManager;
 import org.furranystudio.avalinexus.entity.avali.AvaliAppearance;
 import org.furranystudio.avalinexus.entity.avali.AvaliBehavior;
 import org.furranystudio.avalinexus.entity.avali.AvaliBreeding;
@@ -48,6 +49,7 @@ import org.furranystudio.avalinexus.reputation.AvaliReputation;
 import org.furranystudio.avalinexus.reputation.ReputationData;
 import org.furranystudio.avalinexus.reputation.ReputationTier;
 import org.furranystudio.avalinexus.settings.SettingsRegistry;
+import org.furranystudio.avalinexus.trade.ShopManager;
 import org.furranystudio.avalinexus.trade.TradeData;
 
 import java.util.Comparator;
@@ -295,6 +297,9 @@ public final class AvaliNexusCommand {
             return 0;
         }
 
+        if (ShopManager.isPriceSetting(parameter)) {
+            DialogueManager.refreshShops(context.getSource().getServer());
+        }
         context.getSource().sendSuccess(() -> Component.translatable(
             "avalinexus.settings.set", parameter, setting.get()), true);
         return 1;

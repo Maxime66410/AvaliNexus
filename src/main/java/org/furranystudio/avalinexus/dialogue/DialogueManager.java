@@ -2,11 +2,12 @@
  * File: DialogueManager.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-12-21
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.dialogue;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -150,6 +151,15 @@ public final class DialogueManager {
             return;
         }
         ShopManager.trade(player, session.avali, offer);
+    }
+
+    public static void refreshShops(MinecraftServer server) {
+        SESSIONS.forEach((id, session) -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null && session.avali.isAlive() && canTrade(player, session.avali)) {
+                ShopManager.sendPrices(player, session.avali);
+            }
+        });
     }
 
     public static void close(ServerPlayer player, boolean notifyClient) {

@@ -586,6 +586,8 @@
   "avalinexus.settings.reputationGain.desc": "Reputation you get with the Avali packs",
   "avalinexus.settings.reputationLoss": "Reputation loss",
   "avalinexus.settings.reputationLoss.desc": "Reputation you lose with the Avali packs",
+  "avalinexus.settings.buyPrices": "Buy prices",
+  "avalinexus.settings.buyPrices.desc": "What you pay to the Avalis in their shops",
   "avalinexus.settings.toughasnails": "Managed by Tough As Nails",
   "avalinexus.settings.datapack": "Set by a datapack",
   "avalinexus.settings.server.local": "Used in your solo worlds",

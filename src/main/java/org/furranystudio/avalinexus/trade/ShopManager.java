@@ -2,7 +2,7 @@
  * File: ShopManager.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-11
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.trade;
 
@@ -11,11 +11,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.AvaliEntity;
 import org.furranystudio.avalinexus.entity.avali.expression.AvaliGesture;
 import org.furranystudio.avalinexus.item.ModItems;
 import org.furranystudio.avalinexus.network.ModNetworking;
 import org.furranystudio.avalinexus.network.packet.OpenShopPayload;
+import org.furranystudio.avalinexus.network.packet.ShopPricesPayload;
 import org.furranystudio.avalinexus.network.packet.ShopUpdatePayload;
 import org.furranystudio.avalinexus.reputation.AvaliReputation;
 
@@ -27,7 +29,23 @@ public final class ShopManager {
     private static final long TICKS_PER_DAY = 24000L;
     private static final int GESTURE_TICKS = 40;
 
+    private static final List<String> PRICE_SETTINGS = List.of("buyPrices");
+
     private ShopManager() {
+    }
+
+    public static boolean isPriceSetting(String key) {
+        return PRICE_SETTINGS.contains(key);
+    }
+
+    public static void sendPrices(ServerPlayer player, AvaliEntity avali) {
+        AvaliShop shop = avali.getShop();
+        if (shop == null) {
+            return;
+        }
+        List<Integer> prices = shop.offers().subList(0, shop.visible(unlocked(player, avali))).stream()
+            .map(offer -> price(player, avali, offer)).toList();
+        ModNetworking.sendToPlayer(player, new ShopPricesPayload(avali.getId(), prices));
     }
 
     public static void open(ServerPlayer player, AvaliEntity avali) {
@@ -80,7 +98,7 @@ public final class ShopManager {
         AvaliReputation.Data reputation = AvaliReputation.get(player.level().getServer());
         float bonus = reputation.priceBonus(AvaliReputation.tier(player, avali.getPack()));
         if (offer.tab() == ShopTab.BUY) {
-            return Math.max(1, Math.round(offer.price() * (1.0F - bonus)));
+            return Math.max(1, Math.round(offer.price() * (1.0F - bonus) * Config.BUY_PRICES.get() / 100.0F));
         }
         return Math.round(offer.price() * (1.0F + bonus));
     }
