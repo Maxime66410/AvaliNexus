@@ -17,3 +17,5 @@ Hewo everyone !
 - New setting **Rare skin chance**, to choose how often the new Avalis get a rare skin
 - New setting **Reputation gain**, to choose how fast you get reputation with the Avali packs
 - New setting **Reputation loss**, to choose how fast you lose reputation with the Avali packs
+- New setting **Buy prices**, to choose how much you pay to the Avalis in their shops
+- The shops already open now update their prices right away when an admin change the price settings
