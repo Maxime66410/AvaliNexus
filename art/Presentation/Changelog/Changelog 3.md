@@ -15,3 +15,4 @@ Hewo everyone !
 - New setting **Avalis pick up items**, to stop the Avalis from picking up the items and blocks on the ground
 - New setting **Avali music**, to stop the Avalis from playing music
 - New setting **Rare skin chance**, to choose how often the new Avalis get a rare skin
+- New setting **Reputation gain**, to choose how fast you get reputation with the Avali packs
