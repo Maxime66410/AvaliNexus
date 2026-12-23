@@ -2,7 +2,7 @@
  * File: AvaliShop.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.trade;
 
@@ -61,8 +61,8 @@ public final class AvaliShop {
         return count;
     }
 
-    public boolean restockIfNewDay(long day) {
-        if (day <= lastRestockDay) {
+    public boolean restockIfDue(long day, int interval) {
+        if (interval <= 0 || day - lastRestockDay < interval) {
             return false;
         }
         lastRestockDay = day;

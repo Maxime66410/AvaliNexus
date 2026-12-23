@@ -20,3 +20,4 @@ Hewo everyone !
 - New setting **Buy prices**, to choose how much you pay to the Avalis in their shops
 - New setting **Sell prices**, to choose how much the Avalis pay you in their shops
 - The shops already open now update their prices right away when an admin change the price settings
+- New setting **Shop restock**, to choose after how many days the Avali shops fill up again, or never

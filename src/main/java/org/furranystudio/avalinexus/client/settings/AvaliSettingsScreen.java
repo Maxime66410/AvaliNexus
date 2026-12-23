@@ -87,6 +87,7 @@ public class AvaliSettingsScreen extends Screen {
             new Slider("reputationLoss", 0, 500, 5, false, SliderFormat.PERCENT, false),
             new Slider("buyPrices", 10, 500, 5, false, SliderFormat.PERCENT, false),
             new Slider("sellPrices", 10, 500, 5, false, SliderFormat.PERCENT, false),
+            new Slider("restockDays", 0, 30, 1, false, SliderFormat.DAYS, false),
             new Slider("coldSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false),
             new Slider("liquidColdSpeed", 0, 500, 5, true, SliderFormat.PERCENT, false))),
         new Section("debug", List.of(

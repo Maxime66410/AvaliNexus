@@ -123,7 +123,7 @@ public final class ShopManager {
             shop.pause(day);
             return shop;
         }
-        if (shop.restockIfNewDay(day)) {
+        if (shop.restockIfDue(day, Config.RESTOCK_DAYS.get())) {
             AvaliNexus.debug("{}: restocks its {} shop", avali.debugName(), shop.profession());
         }
         if (shop.shouldRotate(day, TradeData.settings(level.getServer()).rotationDays())) {
