@@ -25,3 +25,4 @@ Hewo everyone !
 - New setting **Avali camps**, to stop the Avali nomad camps from appearing in the new chunks
 - New setting **Village spacing**, to choose how far the Avali villages are from each other
 - New setting **Camp spacing**, to choose how far the Avali nomad camps are from each other
+- New setting **Polar taiga weight**, to choose how often the polar taiga appears in the new worlds, or never

@@ -2,7 +2,7 @@
  * File: AvaliRegion.java
  * Author: Maxime66410
  * Created: 2026-09-28
- * Last Modified: 2026-09-28
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.worldgen;
 
@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
+import org.furranystudio.avalinexus.Config;
 import terrablender.api.Region;
 import terrablender.api.RegionType;
 
@@ -29,6 +30,11 @@ public class AvaliRegion extends Region {
 
     public AvaliRegion(Identifier name, int weight) {
         super(name, RegionType.OVERWORLD, weight);
+    }
+
+    @Override
+    public int getWeight() {
+        return Math.max(0, Config.POLAR_TAIGA_WEIGHT.get());
     }
 
     @Override

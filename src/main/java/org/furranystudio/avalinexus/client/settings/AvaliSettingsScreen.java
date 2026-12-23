@@ -80,7 +80,8 @@ public class AvaliSettingsScreen extends Screen {
             new ServerToggle("villages"),
             new ServerToggle("camps"),
             new Slider("villageSpacing", 10, 200, 1, false, SliderFormat.CHUNKS, false),
-            new Slider("campSpacing", 8, 200, 1, false, SliderFormat.CHUNKS, false))),
+            new Slider("campSpacing", 8, 200, 1, false, SliderFormat.CHUNKS, false),
+            new Slider("polarTaigaWeight", 0, 15, 1, false, SliderFormat.WEIGHT, false))),
         new Section("gameplay", List.of(
             new Slider("avaliPackChance", 0, 100, 5, false, SliderFormat.PERCENT, false),
             new ServerToggle("breeding"),

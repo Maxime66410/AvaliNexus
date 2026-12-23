@@ -16,7 +16,8 @@ public enum SliderFormat {
     DECIMAL,
     NUMBER,
     DAYS,
-    CHUNKS;
+    CHUNKS,
+    WEIGHT;
 
     private static final float DECIMAL_SCALE = 10.0F;
 
@@ -29,6 +30,7 @@ public enum SliderFormat {
             case DAYS -> value == 0 ? Component.translatable("avalinexus.settings.unit.never")
                 : Component.translatable("avalinexus.settings.unit.days", value);
             case CHUNKS -> Component.translatable("avalinexus.settings.unit.chunks", value);
+            case WEIGHT -> value == 0 ? Component.translatable("avalinexus.settings.unit.none") : Component.literal(String.valueOf(value));
         };
     }
 }

@@ -50,10 +50,11 @@ public final class Config {
     public static final ConfigValue<Boolean> CAMPS = new ConfigValue<>("camps", true);
     public static final ConfigValue<Integer> VILLAGE_SPACING = new ConfigValue<>("villageSpacing", 40);
     public static final ConfigValue<Integer> CAMP_SPACING = new ConfigValue<>("campSpacing", 24);
+    public static final ConfigValue<Integer> POLAR_TAIGA_WEIGHT = new ConfigValue<>("polarTaigaWeight", 3);
     public static final List<String> AVALI_NAMES_OPTIONS = List.of("look", "always", "never");
 
-    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss", "buyPrices", "sellPrices", "restockDays", "villages", "camps", "villageSpacing", "campSpacing");
-    public static final List<String> START_SETTINGS = List.of("villages", "camps", "villageSpacing", "campSpacing");
+    public static final List<String> SERVER_SETTINGS = List.of("debugLogging", "coldSpeed", "liquidColdSpeed", "avaliPackChance", "breeding", "maxCompanions", "itemPickup", "avaliMusic", "rareSkinChance", "reputationGain", "reputationLoss", "buyPrices", "sellPrices", "restockDays", "villages", "camps", "villageSpacing", "campSpacing", "polarTaigaWeight");
+    public static final List<String> START_SETTINGS = List.of("villages", "camps", "villageSpacing", "campSpacing", "polarTaigaWeight");
 
     private static final ConfigValue<?>[] VALUES = {
         DEBUG_LOGGING,
@@ -80,7 +81,8 @@ public final class Config {
         VILLAGES,
         CAMPS,
         VILLAGE_SPACING,
-        CAMP_SPACING
+        CAMP_SPACING,
+        POLAR_TAIGA_WEIGHT
     };
 
     private Config() {
@@ -112,6 +114,7 @@ public final class Config {
         SettingsRegistry.register("camps", new BoolSetting(CAMPS));
         SettingsRegistry.register("villageSpacing", new IntSetting(VILLAGE_SPACING, 10, 200));
         SettingsRegistry.register("campSpacing", new IntSetting(CAMP_SPACING, 8, 200));
+        SettingsRegistry.register("polarTaigaWeight", new IntSetting(POLAR_TAIGA_WEIGHT, 0, 15));
     }
 
     public static void load() {
