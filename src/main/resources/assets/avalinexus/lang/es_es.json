@@ -597,6 +597,8 @@
   "avalinexus.settings.restockDays.desc": "Días antes de que las tiendas de los Avalis se llenen",
   "avalinexus.settings.villages": "Aldeas Avalis",
   "avalinexus.settings.villages.desc": "Las aldeas aparecen en los chunks nuevos",
+  "avalinexus.settings.camps": "Campamentos Avalis",
+  "avalinexus.settings.camps.desc": "Los campamentos nómadas aparecen en los chunks nuevos",
   "avalinexus.settings.start_only": "Se cambia desde el menú principal, antes de cargar un mundo. Solo lo usan los chunks nuevos.",
   "avalinexus.settings.start_only.command": "%s solo se puede cambiar desde el menú principal, o en config/avalinexus.json con el servidor apagado",
   "avalinexus.settings.toughasnails": "Gestionado por Tough As Nails",

@@ -597,6 +597,8 @@
   "avalinexus.settings.restockDays.desc": "Days before the Avali shops fill up again",
   "avalinexus.settings.villages": "Avali villages",
   "avalinexus.settings.villages.desc": "Villages appear in the new chunks",
+  "avalinexus.settings.camps": "Avali camps",
+  "avalinexus.settings.camps.desc": "Nomad camps appear in the new chunks",
   "avalinexus.settings.start_only": "Change it from the main menu, before loading a world. Only the new chunks use it.",
   "avalinexus.settings.start_only.command": "%s can only be changed from the main menu, or in config/avalinexus.json while the server is off",
   "avalinexus.settings.toughasnails": "Managed by Tough As Nails",

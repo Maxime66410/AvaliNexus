@@ -77,7 +77,8 @@ public class AvaliSettingsScreen extends Screen {
 
     private static final List<Section> SERVER = List.of(
         new Section("world", List.of(
-            new ServerToggle("villages"))),
+            new ServerToggle("villages"),
+            new ServerToggle("camps"))),
         new Section("gameplay", List.of(
             new Slider("avaliPackChance", 0, 100, 5, false, SliderFormat.PERCENT, false),
             new ServerToggle("breeding"),

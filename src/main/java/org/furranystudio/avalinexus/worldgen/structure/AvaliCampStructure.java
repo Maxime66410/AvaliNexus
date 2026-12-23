@@ -2,7 +2,7 @@
  * File: AvaliCampStructure.java
  * Author: Maxime66410
  * Created: 2026-10-20
- * Last Modified: 2026-10-27
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.worldgen.structure;
 
@@ -39,6 +39,7 @@ import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.furranystudio.avalinexus.AvaliNexus;
+import org.furranystudio.avalinexus.Config;
 import org.furranystudio.avalinexus.entity.avali.AvaliAppearance;
 import org.furranystudio.avalinexus.entity.avali.AvaliNames;
 import org.furranystudio.avalinexus.worldgen.ModStructures;
@@ -109,7 +110,7 @@ public class AvaliCampStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         int x = context.chunkPos().getMiddleBlockX();
         int z = context.chunkPos().getMiddleBlockZ();
-        if (!isFlatAndDry(context, x, z)) {
+        if (!Config.CAMPS.get() || !isFlatAndDry(context, x, z)) {
             return Optional.empty();
         }
         for (int attempt = 0; attempt < attempts; attempt++) {

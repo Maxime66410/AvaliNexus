@@ -62,7 +62,7 @@ public final class ModMaps {
 
     public static Optional<ItemStack> create(ServerLevel level, BlockPos origin, Item item) {
         boolean village = item == AVALI_VILLAGE_MAP.get();
-        if (village && !Config.VILLAGES.get()) {
+        if (!(village ? Config.VILLAGES : Config.CAMPS).get()) {
             return Optional.empty();
         }
         Optional<HolderSet.Named<Structure>> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
