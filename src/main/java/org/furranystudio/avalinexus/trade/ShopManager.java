@@ -29,7 +29,7 @@ public final class ShopManager {
     private static final long TICKS_PER_DAY = 24000L;
     private static final int GESTURE_TICKS = 40;
 
-    private static final List<String> PRICE_SETTINGS = List.of("buyPrices");
+    private static final List<String> PRICE_SETTINGS = List.of("buyPrices", "sellPrices");
 
     private ShopManager() {
     }
@@ -100,7 +100,7 @@ public final class ShopManager {
         if (offer.tab() == ShopTab.BUY) {
             return Math.max(1, Math.round(offer.price() * (1.0F - bonus) * Config.BUY_PRICES.get() / 100.0F));
         }
-        return Math.round(offer.price() * (1.0F + bonus));
+        return Math.max(1, Math.round(offer.price() * (1.0F + bonus) * Config.SELL_PRICES.get() / 100.0F));
     }
 
     private static ShopSlot unlocked(ServerPlayer player, AvaliEntity avali) {
