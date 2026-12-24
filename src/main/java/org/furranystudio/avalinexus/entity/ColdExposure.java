@@ -2,7 +2,7 @@
  * File: ColdExposure.java
  * Author: Maxime66410
  * Created: 2026-09-28
- * Last Modified: 2026-11-11
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.entity;
 
@@ -88,6 +88,6 @@ public final class ColdExposure {
             return false;
         }
         BlockPos pos = player.blockPosition();
-        return player.level().getBiome(pos).is(ModBiomes.POLAR_TAIGA) && player.level().canSeeSky(pos.above());
+        return player.level().getBiome(pos).is(ModBiomes.AVALI_BIOMES) && player.level().canSeeSky(pos.above());
     }
 }

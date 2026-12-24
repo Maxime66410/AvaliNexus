@@ -18,6 +18,23 @@
               {
                 "type": "minecraft:condition",
                 "if_true": {
+                  "type": "minecraft:biome",
+                  "biome_is": "avalinexus:snow_desert"
+                },
+                "then_run": {
+                  "type": "minecraft:sequence",
+                  "sequence": [
+                    "minecraft:overworld/powder_snow_surface",
+                    {
+                      "type": "minecraft:block",
+                      "result_state": "minecraft:snow_block"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "minecraft:condition",
+                "if_true": {
                   "type": "minecraft:steep"
                 },
                 "then_run": {

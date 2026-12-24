@@ -2,7 +2,7 @@
  * File: SnowDriftFeature.java
  * Author: Maxime66410
  * Created: 2026-09-28
- * Last Modified: 2026-10-22
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.worldgen.feature;
 
@@ -58,7 +58,7 @@ public record SnowDriftFeature() implements Feature {
                 if (level.getBlockState(pos.below()).is(Blocks.SNOW)) {
                     pos.move(0, -1, 0);
                 }
-                if (!level.getBiome(pos).is(ModBiomes.POLAR_TAIGA)) {
+                if (!level.getBiome(pos).is(ModBiomes.AVALI_BIOMES)) {
                     continue;
                 }
 

@@ -2,7 +2,7 @@
  * File: AvaliNexusFabric.java
  * Author: Maxime66410
  * Created: 2026-09-27
- * Last Modified: 2026-11-12
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.fabric;
 
@@ -56,7 +56,7 @@ public final class AvaliNexusFabric implements ModInitializer {
         AvaliNexus.registerContent();
         FabricNetwork.register();
         for (String ore : new String[] {"ore_nexite", "ore_nexite_medium", "ore_nexite_large", "ore_nexite_buried"}) {
-            BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(ModBiomes.POLAR_TAIGA)),
+            BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.tag(ModBiomes.AVALI_BIOMES)),
                 GenerationStep.Decoration.UNDERGROUND_ORES,
                 ResourceKey.create(Registries.PLACED_FEATURE, AvaliNexus.id(ore)));
         }

@@ -25,8 +25,7 @@ public class AvaliRegion extends Region {
 
     // Mountains, rivers and oceans stay vanilla
     private static final List<ResourceKey<Biome>> TAKEN = List.of(
-        Biomes.SNOWY_PLAINS, Biomes.SNOWY_TAIGA, Biomes.ICE_SPIKES,
-        Biomes.TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA);
+        Biomes.SNOWY_TAIGA, Biomes.TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA);
 
     public AvaliRegion(Identifier name, int weight) {
         super(name, RegionType.OVERWORLD, weight);
@@ -39,6 +38,12 @@ public class AvaliRegion extends Region {
 
     @Override
     public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
-        addModifiedVanillaOverworldBiomes(mapper, builder -> TAKEN.forEach(biome -> builder.replaceBiome(biome, ModBiomes.POLAR_TAIGA)));
+        Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> split = pair -> mapper.accept(pair.getSecond() == Biomes.ICE_SPIKES
+            ? Pair.of(pair.getFirst(), Math.floorMod(pair.getFirst().hashCode(), 2) == 0 ? ModBiomes.SNOW_DESERT : ModBiomes.POLAR_TAIGA)
+            : pair);
+        addModifiedVanillaOverworldBiomes(split, builder -> {
+            TAKEN.forEach(biome -> builder.replaceBiome(biome, ModBiomes.POLAR_TAIGA));
+            builder.replaceBiome(Biomes.SNOWY_PLAINS, ModBiomes.SNOW_DESERT);
+        });
     }
 }

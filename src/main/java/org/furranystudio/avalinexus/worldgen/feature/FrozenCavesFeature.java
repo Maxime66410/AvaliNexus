@@ -2,7 +2,7 @@
  * File: FrozenCavesFeature.java
  * Author: Maxime66410
  * Created: 2026-10-10
- * Last Modified: 2026-10-20
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.worldgen.feature;
 
@@ -51,7 +51,7 @@ public record FrozenCavesFeature() implements Feature {
                 int x = origin.getX() + dx;
                 int z = origin.getZ() + dz;
                 int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
-                if (!level.getBiome(pos.set(x, surface, z)).is(ModBiomes.POLAR_TAIGA)) {
+                if (!level.getBiome(pos.set(x, surface, z)).is(ModBiomes.AVALI_BIOMES)) {
                     continue;
                 }
                 int top = surface - SURFACE_MARGIN;

@@ -25,5 +25,6 @@ Hewo everyone !
 - New setting **Avali camps**, to stop the Avali nomad camps from appearing in the new chunks
 - New setting **Village spacing**, to choose how far the Avali villages are from each other
 - New setting **Camp spacing**, to choose how far the Avali nomad camps are from each other
-- New setting **Polar taiga weight**, to choose how often the polar taiga appears in the new worlds, or never
-- New **Avali Nexus** advancements tab, with 15 advancements to unlock
+- New setting **Avali biomes weight**, to choose how often the Avali biomes appear in the new worlds, or never
+- New **Avali Nexus** advancements tab, with 17 advancements to unlock
+- New biome **Snow Desert**, a flat and empty land of snow next to the polar taiga

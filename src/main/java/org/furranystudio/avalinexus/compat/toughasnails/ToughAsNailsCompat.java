@@ -2,7 +2,7 @@
  * File: ToughAsNailsCompat.java
  * Author: Maxime66410
  * Created: 2026-11-11
- * Last Modified: 2026-11-17
+ * Last Modified: 2026-12-23
  */
 package org.furranystudio.avalinexus.compat.toughasnails;
 
@@ -67,6 +67,6 @@ public final class ToughAsNailsCompat {
     }
 
     private static boolean sheltered(Level level, BlockPos pos) {
-        return level.getBiome(pos).is(ModBiomes.POLAR_TAIGA) && !level.canSeeSky(pos.above());
+        return level.getBiome(pos).is(ModBiomes.AVALI_BIOMES) && !level.canSeeSky(pos.above());
     }
 }

@@ -91,6 +91,11 @@
       "icon": "minecraft:snow_block"
     },
     {
+      "id": "snow_desert",
+      "category": "mod",
+      "icon": "minecraft:snowball"
+    },
+    {
       "id": "meeting_avali",
       "category": "mod",
       "icon": "avalinexus:avali_spawn_egg"
