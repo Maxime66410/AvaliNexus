@@ -28,3 +28,4 @@ Hewo everyone !
 - New setting **Avali biomes weight**, to choose how often the Avali biomes appear in the new worlds, or never
 - New **Avali Nexus** advancements tab, with 17 advancements to unlock
 - New biome **Snow Desert**, a flat and empty land of snow next to the polar taiga
+- **20 new Avali songs**, 10 Avali ones and 10 famous old tunes, the Avalis now know 40 songs ;3
